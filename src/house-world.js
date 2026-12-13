@@ -44,3 +44,5 @@ export function placeExitTag(button,x,y,width,height){
   button.style.left=Math.min(width-62,Math.max(62,x))+'px';
   button.style.top=y+'px';
 }
+
+export const entrySpawn={x:frontDoor.x,z:3.62};

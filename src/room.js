@@ -3,7 +3,7 @@ import {workshop} from './world/workshop';
 import {addPorch} from './interior/porch';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { rooms,roomAt,movePlayer,frontDoor,placeExitTag } from './house-world';
+import { rooms,roomAt,movePlayer,frontDoor,placeExitTag,entrySpawn } from './house-world';
 import {createFlatHouse} from './flat-house';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildAtelier } from './interior/atelier';
@@ -130,13 +130,13 @@ export function createRoom(host,projects,onSelect,onHover,onError,onStatus=()=>{
   targets.push(doorway.porch);interactionPoints.push(frontDoor);
   const courier=createCourier(workshop(scene)),{player}=courier;
   const capture=new URLSearchParams(window.location.search).has('capture');
-  player.visible=!capture;scene.add(player);player.position.set(.5,0,1.7);
+  player.visible=!capture;scene.add(player);player.position.set(entrySpawn.x,0,entrySpawn.z);
   player.rotation.y=.58;
   const shadow=new THREE.Mesh(new THREE.CircleGeometry(.36,28),new THREE.MeshBasicMaterial({color:'#394b36',transparent:true,opacity:.21,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2;shadow.position.y=.092;player.add(shadow);
   const nameplate=sign('LOUIS KIM',0,2.125,0,.94,.191,player,'#fff3d9','#2d4855');
   const tag=new THREE.Vector3();
-  let position={x:.5,z:1.7},keys=new Set(),pad={x:0,z:0},nearby=null,lastStatus='',lastTime=performance.now(),lastPose=0;
+  let position={...entrySpawn},keys=new Set(),pad={x:0,z:0},nearby=null,lastStatus='',lastTime=performance.now(),lastPose=0;
   const status=()=>{const point=interactionPoints.map(p=>({...p,d:Math.hypot(p.x-position.x,p.z-position.z)})).sort((a,b)=>a.d-b.d)[0];const next=point&&point.d<2?point.id:null;
     if((next==='exit')!==(nearby==='exit')){
       doorway.open(next==='exit');dirty=true;renderer.shadowMap.needsUpdate=true;

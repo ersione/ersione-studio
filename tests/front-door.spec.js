@@ -26,6 +26,8 @@ for(const fallback of [false,true]){
       await page.mouse.click(rect.x+rect.width/2+point.x*width/2,rect.y+rect.height/2-point.y*height/2);
       await expect(page.locator('.sky-ready')).toBeVisible({timeout:18000});
       await page.keyboard.press('e');
+      await expect(page.getByRole('dialog',{name:'작업실 안내'})).toBeVisible();
+      await page.keyboard.press('e');
       await expect(canvas).toBeVisible({timeout:18000});
       await page.keyboard.down('ArrowLeft');
       await expect(page.locator('.interact')).toContainText('현관으로 나가기',{timeout:18000});
@@ -42,7 +44,8 @@ for(const fallback of [false,true]){
       await expect(exit).toBeInViewport({ratio:1});
       await exit.tap();
       await expect(page.locator('.sky-ready')).toBeVisible({timeout:18000});
-      await page.locator('[data-stop="house"]').tap();
+      await page.locator('.interaction-prompt').tap();
+      await page.getByRole('dialog',{name:'작업실 안내'}).getByRole('button',{name:'들어가기'}).tap();
       await expect(page.locator('.room canvas')).toBeVisible({timeout:18000});
       await exit.focus();
       await page.keyboard.press('Enter');

@@ -1,7 +1,8 @@
+import {groundHeight,porch,rockContour,workshopIsland,inContour} from './terrace-terrain.js';
 // Positions on the horizontal XZ plane. The cabin faces along positive Z.
 // Each stop's gate is on its forecourt, away from the scenery and bridge posts.
 export const stops = [
-  {id:'house', name:'작업실', x:-1.65, z:2.6, r:4.22, height:5.25, gate:[.5,4.3], color:'#127765'},
+  {id:'house', name:'작업실', x:-1.65, z:2.6, r:4.22, height:6.81, gate:[porch.x,porch.z], color:'#127765'},
   {id:'market',name:'구름 시장', x:1.3, z:-6.45, r:3.86, height:4.9, gate:[1.25,-4.4], color:'#745098'},
   {id:'windward', name:'바람의 항로', x:-10.15, z:-2.9, r:3.24, height:4.1, gate:[-9,-1.45], color:'#c0472f'},
   {id:'garden', name:'별빛 정원', x:9.05,z:.35,r:3.72,height:4.4,gate:[8.15,2.1],color:'#066c86'},
@@ -20,7 +21,11 @@ export function atStop({x,z}) {
 
 // Guides both the avatar physics and rope bridge centre lines in the model.
 export function walkable(x,z) {
-  if(stops.some(s=>distance(s,x,z)<s.r-.17)) return true;
+  // House footprint in the same rotated coordinate system as the exterior mesh.
+  const hx=x+2.51,hz=z-1.95,c=Math.cos(.28),q=Math.sin(.28);
+  if(Math.abs(c*hx-q*hz)<2.06 && Math.abs(q*hx+c*hz)<1.50)return false;
+  if(inContour(x-workshopIsland.x,z-workshopIsland.z,rockContour))return true;
+  if(stops.some(s=>s.id!=='house'&&distance(s,x,z)<s.r-.17)) return true;
   return routes.some(({a,dx,dz,len})=>{
     const u=x-a.x,v=z-a.z,t=u*dx+v*dz;
     return t>=0 && t<=len && Math.abs(v*dx-u*dz)<.56;
@@ -29,12 +34,13 @@ export function walkable(x,z) {
 
 export function walk(from,vx,vz) {
   let {x,z}=from;
-  const steps=Math.ceil(Math.hypot(vx,vz)/.08);
+  const steps=Math.ceil(Math.hypot(vx,vz)/.062);
+  const pass=(nextX,nextZ)=>walkable(nextX,nextZ)&&Math.abs(groundHeight(nextX,nextZ)-groundHeight(x,z))<.18;
   for(let n=0;n<steps;n++){
     const dx=vx/steps,dz=vz/steps;
-    if(walkable(x+dx,z+dz)){x+=dx;z+=dz;}
-    else if(walkable(x+dx,z))x+=dx;
-    else if(walkable(x,z+dz))z+=dz;
+    if(pass(x+dx,z+dz)){x+=dx;z+=dz;}
+    else if(pass(x+dx,z))x+=dx;
+    else if(pass(x,z+dz))z+=dz;
   }
   return {x,z};
 }

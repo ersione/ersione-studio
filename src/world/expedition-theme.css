@@ -1,0 +1,77 @@
+/* Studio overlays use Ersione semantic tokens; lighting and stage art keep their own palette. */
+.islands.app .archipelago {
+  --hud:var(--surface);--hud-text:var(--text);--hud-muted:var(--muted);
+  --hud-border:var(--line);--hud-action:var(--accent);--hud-background:var(--bg);
+}
+.islands .sky-clock {
+  width:min(100%,704px);display:grid;grid-template-columns:auto minmax(80px,1fr) auto;
+  gap:var(--space-4);min-height:64px;padding:var(--space-2) var(--space-3);
+  background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius-card);
+  box-shadow:0 6px 23px color-mix(in srgb,var(--text) 7%,transparent);
+}
+.sky-clock .clock-summary { display:flex;align-items:center;gap:var(--space-2);white-space:nowrap; }
+.sky-clock .clock-summary svg {
+  width:31px;height:31px;padding:7px;box-sizing:border-box;
+  color:var(--accent);background:var(--tint);border-radius:var(--radius-sm);
+}
+.clock-summary strong{display:block;color:var(--muted);font-size:10px}
+.islands .sky-clock .clock-readout { color:var(--text);min-width:0;text-align:left;font-size:16px;font-variant-numeric:tabular-nums; }
+.sky-clock .clock-actions{display:flex;gap:var(--space-1)}
+.sky-clock .clock-actions :is(.clock-play,.clock-source) {
+  color:var(--text);background:var(--surface);border:1px solid var(--control-border);
+  padding:5px 9px;width:auto;height:auto;min-height:32px;font-size:11px;
+  border-radius:var(--radius-sm);white-space:nowrap;
+}
+.sky-clock .clock-actions .clock-source[aria-pressed=true] {
+  background:var(--tint);color:var(--accent);border-color:var(--accent);
+}
+.sky-clock .clock-track input {
+  width:100%;height:6px;
+  background:linear-gradient(to right,var(--accent) 0 var(--clock-progress),var(--line) var(--clock-progress) 100%);
+}
+.sky-clock .clock-track span{color:var(--muted);font-size:9px}
+.sky-clock input::-webkit-slider-thumb{background:var(--surface);width:15px;height:15px;border:2px solid var(--accent)}
+.sky-clock input::-moz-range-thumb{background:var(--surface);width:13px;height:13px;border:2px solid var(--accent)}
+.islands :is(.launch-card,.expedition-location,.expedition-dialogue,.view-note) {
+  color:var(--text);background:var(--surface);border-color:var(--line);border-radius:var(--radius-card);
+  box-shadow:0 7px 25px color-mix(in srgb,var(--text) 15%,transparent);
+}
+.islands :is(.launch-card,.expedition-location,.expedition-dialogue) :is(small,p,span) {color:var(--muted)}
+.islands :is(.launch-card,.expedition-location,.expedition-dialogue) small {color:var(--data-primary)}
+.islands :is(.launch-card button,.sky-enter,.dialogue-actions button:last-child) {
+  background:var(--accent);color:var(--control-check);border-color:var(--accent);border-radius:var(--radius-sm);
+}
+.islands :is(.view-toggle,.view-dock,.sky-tools button,.stamp-pill,.sky-pad button){
+  background:var(--surface);color:var(--text);border-color:var(--line);
+}
+.islands.app :is(.view-toggle,.view-dock) button[aria-pressed=true] {
+  background:var(--tint);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)
+}
+.islands :is(.view-toggle,.view-dock) button:hover:not([aria-pressed=true]){background:var(--bg)}
+.islands .interaction-prompt{
+  background:var(--surface);border-color:var(--accent);color:var(--text);border-radius:var(--radius-md);
+}
+.islands .interaction-prompt::after{background:var(--surface);border-color:var(--accent)}
+.islands :is(.interaction-prompt kbd,.dialogue-actions kbd,.dialogue-portrait) {
+  background:var(--tint);border-color:var(--line);color:var(--accent);
+}
+.islands .dialogue-actions button{border-color:var(--control-border);color:var(--text)}
+.islands .dialogue-actions button:last-child{color:var(--control-check)}
+.islands .transit-tag{background:var(--surface);color:var(--status-success-fg);border-color:currentColor}
+.islands .transit-tag[data-kind=portal]{color:var(--accent);border-color:currentColor}
+.islands .transit-tag::after{background:var(--surface)}
+.islands :is(.sky-clock input,.sky-clock button,.view-dock button,.view-toggle button,.interaction-prompt,.sky-tools button):focus-visible{
+  outline:2px solid var(--accent);outline-offset:3px
+}
+.islands .archipelago .view-note{bottom:179px}
+.travel-ticket.skydefense::before{background-image:url('/sky-defense.svg')}
+.travel-ticket.cloudracer::before{background-image:url('/cloud-rally.svg')}
+.travel-ticket.starsurvival::before{background-image:url('/meteor-night.svg')}
+@media(max-width:650px){
+  .islands .sky-clock{grid-template-columns:auto minmax(45px,1fr) auto;gap:var(--space-2);min-height:54px}
+  .clock-summary svg{display:none}
+  .clock-summary strong{font-size:9px}
+  .islands .sky-clock .clock-readout{font-size:13px}
+  .islands .archipelago .view-note{bottom:152px}
+  .sky-clock .clock-track span{font-size:8px}
+}

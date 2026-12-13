@@ -1,0 +1,39 @@
+.skyd-game{box-sizing:border-box;width:min(1200px,100%);margin:auto;padding:clamp(10px,2.6vw,30px);border:1px solid #637b9e88;border-radius:26px;background:radial-gradient(ellipse at 90% 0%,#344264,#172235 60%);color:#f3f4e9;color-scheme:dark;box-shadow:0 20px 60px #0a12284d;text-align:left}
+.skyd-game *{box-sizing:border-box}
+.skyd-head{display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.skyd-game h1{margin:0;color:#ffebbc;font-size:clamp(30px,5vw,54px);line-height:1.08;letter-spacing:-.06em}
+.skyd-game p{margin:.4em 0;color:#d4dfeb;font-size:.84rem;line-height:1.5}
+.skyd-eyebrow,.skyd-wave small{color:#9fd6db;font-size:.65rem;font-weight:800;letter-spacing:.16em}
+.skyd-hud{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.skyd-hud div{display:grid;gap:3px;padding:8px 10px;background:#0e182a;border:1px solid #63849a75;border-radius:12px}
+.skyd-hud small,.skyd-choices small{color:#c7d8e6;font-size:.69rem}
+.skyd-hud b{font-size:1.15rem;color:#ffebbc}
+.skyd-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(168px,22%,265px);gap:12px}
+.skyd-stage{margin:0;position:relative;border-radius:16px;overflow:hidden;border:1px solid #9facc69e;isolation:isolate}
+.skyd-svg{width:100%;height:auto;display:block}
+.skyd-game button{cursor:pointer;touch-action:manipulation;color:#f6f4e9;border:1px solid #708baa;border-radius:9px;background:#263852;font:inherit;font-size:.77rem;font-weight:700;padding:8px;min-height:38px}
+.skyd-game button:disabled{opacity:.56;cursor:not-allowed}
+.skyd-game button:focus-visible{outline:3px solid #ffe8a5;outline-offset:2px}
+.skyd-game button:not(:disabled):hover{background:#3a5273}
+.skyd-game button.skyd-pad{position:absolute;transform:translate(-50%,-50%);height:clamp(26px,6vw,53px);width:clamp(26px,6vw,53px);padding:0;min-height:0;border:0;background:transparent;border-radius:100%}
+.skyd-game button.skyd-pad:hover{background:#fff7d227}
+.skyd-game button.skyd-primary,.skyd-overlay button{color:#24263c;background:#ffe2a1;border-color:#ffe2a1}
+.skyd-game button.skyd-primary:hover,.skyd-overlay button:hover{color:#fff}
+.skyd-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.skyd-overlay{position:absolute;display:grid;justify-items:center;align-content:center;gap:6px;inset:0;background:#101b31dc;text-align:center;padding:8px}
+.skyd-overlay b{font-size:clamp(1.2rem,4vw,2.4rem);color:#ffebbc}
+.skyd-wave,.skyd-inspect{padding:9px 10px;border:1px solid #63849a75;background:#15233a;border-radius:11px}
+.skyd-wave strong{display:block;margin-top:4px;color:#fff0cf}
+.skyd-choices{display:grid;gap:6px;margin:7px 0}
+.skyd-choices button{padding:6px;display:grid;grid-template-columns:23px 1fr auto;gap:6px;align-items:center;text-align:left;line-height:1.15}
+.skyd-choices button[aria-pressed=true],.skyd-controls button[aria-pressed=true]{border-color:#ffe2a1;background:#41435b}
+.skyd-choices small{display:block;margin-top:3px}
+.skyd-icon{font-size:1.22rem;text-align:center}
+.skyd-choices strong{font-size:.70rem;color:#ffedbb;white-space:nowrap}
+.skyd-inspect{font-size:.77rem}
+.skyd-inspect div{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.skyd-help{background:#132137;border-radius:11px;margin-top:10px;padding:8px 10px}
+.skyd-tail{display:flex;min-height:38px;justify-content:space-between;gap:6px;align-items:center;font-size:.76rem;color:#c7e6e8}
+.skyd-tail button{margin-left:auto}
+.skyd-game button.skyd-ghost{background:#17273d;white-space:nowrap}
+@media(max-width:650px){.skyd-grid{grid-template-columns:1fr;gap:8px}.skyd-choices{grid-template-columns:repeat(3,minmax(0,1fr))}.skyd-choices button{grid-template-columns:1fr;padding:6px;gap:3px;text-align:center}.skyd-choices button small{display:none}.skyd-wave{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.skyd-wave p{margin:0}.skyd-hud div{padding:6px}.skyd-head p{font-size:.73rem}.skyd-game button{font-size:.72rem}.skyd-controls{gap:4px}}
