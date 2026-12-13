@@ -139,7 +139,7 @@ export default function App(){
     </header>
     {home?<React.Suspense fallback={<p>작업실 불을 켜는 중…</p>}>
       <House night={night} selected={selected} setSelected={open} onExit={()=>travel('map')}/>
-    </React.Suspense>:<Sky key={route||'preview'} active={Boolean(route)} onVisit={open} paused={Boolean(selected)} night={night} lighting={mode} start={last} doorReturn={doorReturn} badges={collected}/>}
+    </React.Suspense>:<Sky key={route||'preview'} active={Boolean(route)} onVisit={open} paused={Boolean(selected)} start={last} doorReturn={doorReturn} badges={collected}/>}
     <div id="studio-directory" className="studio-directory"><GameShelf open={open}/>
     <section className="travel-section market-shelf"><div className="shelf-head">
       <h2>구름 시장</h2><span>Louis Kim의 프로젝트</span>

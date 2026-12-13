@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {surface,walkExpedition,spawn,courtyard,entry,transit,transitPos,nearbyTrip,nearbyGate,sunAt} from '../src/world/expedition-terrain.js';
+import {advanceSkyClock,celestial,CLOCK_DAY_SECONDS} from '../src/world/sky-clock.js';
+import {surface,walkExpedition,spawn,courtyard,entry,transit,transitPos,nearbyTrip,nearbyGate,sunAt,railRoute,spans,spanAt} from '../src/world/expedition-terrain.js';
 
 function canReach(from,to){
   const cell=.13,start=[Math.round(from.x/cell),Math.round(from.z/cell)];
@@ -52,4 +53,31 @@ test('rising and setting sun travel across the sky in opposite directions',()=>{
   assert.ok(sunAt(12).elevation>sunAt(17).elevation);
   assert.ok(sunAt(18).dusk>sunAt(12).dusk);
   assert.equal(sunAt(0).day,0);
+});
+
+test('the railway route is separate from footbridges, including its track width',()=>{
+  const {a,b}=railRoute, dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);
+  for(let i=0;i<=160;i++)for(const w of [-.58,0,.58]){
+    const x=a[0]+dx*i/160-dz/len*w,z=a[2]+dz*i/160+dx/len*w;
+    assert.ok(spans.every(s=>spanAt(s,x,z)===null));
+  }
+});
+test('five-minute loop, pause and system-time toggle keep exact clock semantics',()=>{
+  const cycle={source:'cycle',playing:true}, local={source:'local',playing:true};
+  assert.equal(CLOCK_DAY_SECONDS,300);
+  assert.equal(advanceSkyClock(11,300,cycle,19),11);
+  assert.equal(advanceSkyClock(23,25,cycle,4),1);
+  assert.equal(advanceSkyClock(23,50,{...local,playing:false},4),23);
+  assert.equal(advanceSkyClock(23,50,local,4),4);
+});
+test('dusk lighting is continuous and the moon casts the dominant midnight light',()=>{
+  for(let h=0;h<24;h+=.01){
+    const a=celestial(h),b=celestial(h+.01);
+    for(const key of ['day','twilight','sunLight','moonLight','stars'])
+      assert.ok(Math.abs(a[key]-b[key])<.04,key);
+  }
+  const n=celestial(0),d=celestial(12);
+  assert.equal(n.sunLight,0);
+  assert.equal(d.moonLight,0);
+  assert.ok(n.moonLight>.7&&n.moonGlow>.9&&n.stars>.9);
 });

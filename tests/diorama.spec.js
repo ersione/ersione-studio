@@ -27,7 +27,7 @@ test('fallback on a narrow phone keeps a horizontally scrollable dock and naviga
  await page.goto('/');await expect(page.locator('.sky-flat')).toBeVisible();
  const widths=await page.locator('.view-dock').evaluate(el=>[document.documentElement.scrollWidth,innerWidth,el.clientWidth,el.scrollWidth]);
  expect(widths[0]).toBe(widths[1]);expect(widths[3]).toBeGreaterThan(widths[2]);
- await page.locator('#studio-lighting').selectOption('night');
+ await page.getByRole('slider',{name:'시간 이동'}).fill('23');
  await expect(page.locator('.sky-engine canvas')).toHaveAttribute('data-lighting','night');
  await page.getByRole('navigation',{name:'시점 바로가기'}).getByRole('button',{name:'정원',exact:true}).click();
  await page.locator('.view-note').getByRole('button',{name:'게임 시작'}).click();

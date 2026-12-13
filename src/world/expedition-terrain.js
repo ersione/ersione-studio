@@ -20,11 +20,13 @@ export const spans=[
   {a:[-10.05,-1.2,16.35], b:[-19.79,.5,9.2],w:1.62,kind:'bridge'},
 ];
 export const transit=[
-  {id:'wind',kind:'jump',name:'바람 점프대',a:[2.48,0,2.2],b:[10.55,-1.4,-.9],duration:1.7},
-  {id:'return-wind',kind:'jump',name:'작업실행 점프대',a:[10.55,-1.4,-.9],b:[2.48,0,2.2],duration:1.7},
-  {id:'star',kind:'portal',name:'천문대 차원문',a:[16,-1.4,2],b:[25.4,7,14.9],duration:1.05},
-  {id:'return-star',kind:'portal',name:'정원행 차원문',a:[25.4,7,14.9],b:[16,-1.4,2],duration:1.05},
+  {id:'wind',kind:'jump',name:'바람 점프대',a:[3.16,0,3.92],b:[10.46,-1.4,1.35],duration:1.7},
+  {id:'return-wind',kind:'jump',name:'작업실행 점프대',a:[10.46,-1.4,1.35],b:[3.16,0,3.92],duration:1.7},
+  {id:'star',kind:'portal',name:'천문대 차원문',a:[17.25,-1.4,2.17],b:[28.44,7,14.25],duration:1.05},
+  {id:'return-star',kind:'portal',name:'정원행 차원문',a:[28.44,7,14.25],b:[17.25,-1.4,2.17],duration:1.05},
 ];
+// Elevated rail along the north-west side, independent of the footbridge.
+export const railRoute={a:[-22.7,1.0,4.85],b:[-7.5,.95,13.45]};
 export const drift=(node,t)=>node===observatory?[Math.sin(t*.13)*1.35, Math.cos(t*.23)*.38,Math.sin(t*.095)*.92]:[0,0,0];
 export const transitPos=(trip,side,t)=>{
   const p=trip[side],n=p[1]===7?observatory:null,d=n?drift(n,t):[0,0,0];

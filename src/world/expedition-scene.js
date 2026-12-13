@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {workshop} from './workshop.js';
-import {nodes,spans,spanHeight,transit,drift,sunAt} from './expedition-terrain.js';
+import {nodes,spans,spanHeight,transit,drift,railRoute} from './expedition-terrain.js';
+import {celestial} from './sky-clock.js';
 const tau=Math.PI*2;
 const hues=['#4a9e75','#709e66','#b2a16b','#47a789','#738aba','#6f9d72'];
 const earth=['#728f96','#948c91','#9c8d78','#578a89','#786f98','#728c85'];
@@ -105,21 +106,40 @@ export function populateExpedition(scene){
   const pads=transit.filter(q=>q.id==='wind'||q.id==='star');
   for(const q of pads)for(const coord of [q.a,q.b]){
     const [x,y,z]=coord, p=group(scene,x,y,z);
-    const portal=q.kind==='portal', c=portal?'!#ba9aff':'!#77eedc';
-    drum(p,'#3b5b6a',0,.06,0,portal?1.04:.76,.15,1,12);
-    ring(p,c,0,.15,0,portal?.89:.67,.035).rotation.x=Math.PI/2;
+    const portal=q.kind==='portal', c=portal?'!#cc9bff':'!#83ffed';
+    drum(p,'#263843',0,.16,0,portal?1.25:.99,.34,.92,16);
+    drum(p,portal?'#53417c':'#267e80',0,.33,0,portal?1.15:.92,.12,.94,16);
+    ring(p,c,0,.41,0,portal?1.02:.76,.061).rotation.x=Math.PI/2;
     if(portal){
       for(const side of [-1,1]){
-        box(p,'#77769b',side*.88,.85,0,.26,1.7,.35);
-        pebble(p,c,side*.88,1.69,0,.16,.28,.17);
+        box(p,'#474161',side*1.05,1.17,0,.32,1.89,.42);
+        pebble(p,c,side*1.05,2.05,0,.26,.41,.28);
+        ring(p,'!#e4b7ff',side*1.05,1.14,.18,.13,.04);
       }
-      ring(p,c,0,1.1,0,.83,.062);
-    }else for(let i=0;i<3;i++){
-      const z=(i-1)*.2;
-      beam(p,c,[-.19,.16,z+.115],[0,.16,z-.06],.045);
-      beam(p,c,[.19,.16,z+.115],[0,.16,z-.06],.045);
+      ring(p,'!#7042df',0,1.52,0,1.08,.17);
+      ring(p,c,0,1.52,.10,.95,.07);
+      pebble(p,'!#ede6ff',0,2.72,0,.22,.38,.22);
+    }else{
+      for(let i=0;i<3;i++){
+        const z=(i-1)*.27;
+        beam(p,c,[-.24,.43,z+.13],[0,.43,z-.08],.064);
+        beam(p,c,[.24,.43,z+.13],[0,.43,z-.08],.064);
+      }
+      for(const side of [-1,1]){
+        drum(p,'#176d70',side*.84,.62,0,.115,.64,.84,6);
+        pebble(p,c,side*.84,1.02,0,.125,.23,.125);
+      }
     }
     build(p);
+    if(portal){
+      const geo=new T.CircleGeometry(.91,48), mat=new T.ShaderMaterial({
+        uniforms:{time:{value:0}},transparent:true,side:T.DoubleSide,depthWrite:false,
+        vertexShader:'varying vec2 v; void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader:'uniform float time; varying vec2 v; void main(){float r=length(v),a=atan(v.y,v.x);float f=.5+.5*sin(a*3.-r*15.+time*3.);float g=.5+.5*cos(a*6.+r*20.-time*2.2);gl_FragColor=vec4(mix(vec3(.32,.13,.76),vec3(.84,.65,1.),f*.72+g*.25),(.40+g*.32)*smoothstep(1.,.85,r));}'
+      });
+      const disc=new T.Mesh(geo,mat);disc.position.set(0,1.52,.10);p.add(disc);extras.push(disc);
+      dyn.push(t=>mat.uniforms.time.value=t);
+    }
     const effect=group(scene,x,y,z);
     for(let i=0;i<9;i++){
       const a=i*tau/9;
@@ -170,7 +190,7 @@ export function populateExpedition(scene){
     dyn.push(t=>q.position.set(x+Math.sin(t*.047+i)*10,y+.32*Math.sin(t*.24+i),z+Math.sin(t*.11+i)*1.5));
   }
   // Convoy on the station-airfield viaduct; decorative and independent of foot traffic.
-  const rail=group(scene), a=[-20,-.12,9.5],b=[-8,-.12,15.75],dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);
+  const rail=group(scene), {a,b}=railRoute,dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);
   rail.position.set(...a);rail.rotation.y=Math.atan2(dx,dz);
   for(const x of [-.35,.35])box(rail,'#516775',x,.11,len/2,.09,.093,len);
   for(let i=0;i<38;i++){
@@ -208,22 +228,74 @@ export function populateExpedition(scene){
     pebble(floaters,earth[i%earth.length],Math.cos(a)*d,y,Math.sin(a)*d,.7+random()*1.4,1.4+random()*2,.74+random()*1.3);
   }
   build(floaters);dyn.push(t=>floaters.rotation.y=.014*t);
-  const starGeo=new T.BufferGeometry(), points=[];
-  for(let i=0;i<245;i++){
-    const a=random()*tau,y=.05+random()*.92,d=Math.sqrt(1-y*y);
+  const starGeo=new T.BufferGeometry(), points=[], brightness=[];
+  for(let i=0;i<590;i++){
+    const a=random()*tau,y=.045+random()*.84,d=Math.sqrt(1-y*y);
     points.push(150*d*Math.cos(a),150*y,150*d*Math.sin(a));
+    brightness.push(.22+Math.pow(random(),2)*.72);
   }
   starGeo.setAttribute('position',new T.Float32BufferAttribute(points,3));
-  const stars=new T.Points(starGeo,new T.PointsMaterial({color:'#e5edff',size:.33,transparent:true,depthWrite:false}));
-  scene.add(stars);extras.push(stars);
-  const sunMesh=new T.Mesh(new T.SphereGeometry(4.4,22,16),new T.MeshBasicMaterial({color:'#fff0ba'}));
-  const moon=new T.Mesh(new T.SphereGeometry(3.0,24,16),new T.MeshBasicMaterial({color:'#d7eaff'}));
-  scene.add(sunMesh,moon);extras.push(sunMesh,moon);
+  starGeo.setAttribute('lum',new T.Float32BufferAttribute(brightness,1));
+  const starMaterial=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,uniforms:{opacity:{value:0},time:{value:0}},
+    vertexShader:'attribute float lum; varying float l; void main(){l=lum;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=1.+lum*3.6;}',
+    fragmentShader:'uniform float opacity,time; varying float l; void main(){float d=length(gl_PointCoord-.5)*2.;float a=1.-smoothstep(.08,1.,d);gl_FragColor=vec4(mix(vec3(.76,.84,1.),vec3(1.,.93,.75),l),opacity*l*a*(.84+.16*sin(time*1.7+l*57.)));}'
+  });
+  const stars=new T.Points(starGeo,starMaterial);scene.add(stars);extras.push(stars);
+  function disc(radius,moon){
+    const mat=new T.ShaderMaterial({
+      transparent:true,depthWrite:false,uniforms:{weight:{value:0},shade:{value:0}},
+      vertexShader:'varying vec2 v;void main(){v=(uv-.5)*2.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:`uniform float weight,shade; varying vec2 v;
+       float crater(vec2 p,vec2 c,float r){return (1.-smoothstep(r*.55,r,length(p-c)))*.15;}
+       void main(){float r=length(v),disk=1.-smoothstep(.46,.49,r);
+       vec3 tint=${moon?'vec3(.83,.91,1.)':'mix(vec3(1.,.94,.65),vec3(1.,.58,.24),shade)'};
+       float tex=${moon?'crater(v,vec2(-.15,.12),.12)+crater(v,vec2(.22,-.15),.16)+crater(v,vec2(-.22,-.18),.08)+crater(v,vec2(.06,.24),.07)':'0.'};
+       float halo=exp(-max(.0,r-.32)*6.)*(1.-smoothstep(.70,1.,r));
+       gl_FragColor=vec4(tint*(1.-tex),weight*max(halo*.34,disk));}`
+    });
+    const sprite=new T.Mesh(new T.PlaneGeometry(radius,radius),mat);
+    sprite.renderOrder=2;scene.add(sprite);extras.push(sprite);return sprite;
+  }
+  const sunMesh=disc(17,false),moon=disc(14,true);
+  const effects=group(scene);
+  function makeWave(color){
+    const material=new T.MeshBasicMaterial({color,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide});
+    const wave=new T.Mesh(new T.RingGeometry(.85,1,42),material);
+    effects.add(wave);extras.push(wave);return wave;
+  }
+  const waves=[makeWave('#6affea'),makeWave('#fff1ad'),makeWave('#cf9bff')];
+  const pGeo=new T.SphereGeometry(.088,8,5),pMat=new T.MeshBasicMaterial({color:'#94ffeb',transparent:true});
+  const motes=new T.InstancedMesh(pGeo,pMat,48);motes.frustumCulled=false;scene.add(motes);extras.push(motes);
+  const sparkleRng=Array.from({length:48},()=>[random(),random(),random()]);
   return {roots,clock(hour){
-    const s=sunAt(hour);stars.material.opacity=(1-s.day)*.96;
-    sunMesh.position.set(s.x*116,s.y*116,-52);sunMesh.visible=s.elevation>-.08;
-    moon.position.set(-s.x*105,-s.y*105,-67);moon.visible=s.elevation<.085;
-    sunMesh.material.color.set('#fff3c9').lerp(new T.Color('#ffad6d'),s.dusk*.8);
+    const s=celestial(hour);
+    starMaterial.uniforms.opacity.value=s.stars;
+    sunMesh.position.fromArray(s.sun);moon.position.fromArray(s.moon);
+    sunMesh.material.uniforms.weight.value=s.sunGlow;sunMesh.material.uniforms.shade.value=s.twilight;
+    moon.material.uniforms.weight.value=s.moonGlow;
+  },orient(camera,t){
+    sunMesh.quaternion.copy(camera.quaternion);moon.quaternion.copy(camera.quaternion);
+    starMaterial.uniforms.time.value=t;
+  },transitFx(state){
+    effects.visible=motes.visible=Boolean(state?.from&&state?.to&&state?.player);if(!effects.visible)return;
+    const {from,to,player,u,portal}=state;
+    pMat.color.set(portal?'#dbadff':'#8cffee');
+    pMat.opacity=(1-.55*u);
+    for(let j=0;j<3;j++){
+      const wave=waves[j],k=Math.max(0,(j===2?u-.52:u-j*.14)*1.6),p=j===2?to:from;
+      wave.position.set(p.x,p.y+(portal?1.23:.38),p.z);
+      wave.rotation.x=portal?0:-Math.PI/2;
+      wave.material.opacity=k>0?(1-Math.min(1,k))* .84:0;
+      wave.scale.setScalar(.55+k*3.4);
+    }
+    sparkleRng.forEach(([a,b,c],i)=>{
+      const phase=i/48, angle=a*tau+u*(portal?9:4),r=.32+1.75*b*(portal?u:.45+phase);
+      const anchor=portal?(u<.5?from:to):player;
+      dummy.position.set(anchor.x+Math.cos(angle)*r-(portal?0:(player.x-from.x)*phase*.55),anchor.y+.24+c*1.7+(portal?Math.sin(phase*tau)*u:-phase),anchor.z+Math.sin(angle)*r-(portal?0:(player.z-from.z)*phase*.55));
+      dummy.scale.setScalar(.3+b*.95);dummy.updateMatrix();motes.setMatrixAt(i,dummy.matrix);
+    });
+    motes.instanceMatrix.needsUpdate=true;
   },tick(t){for(const f of dyn)f(t);for(const n of nodes){
     const d=drift(n,t);roots[n.i].position.set(n.x+d[0],n.y+d[1],n.z+d[2]);
   }},dispose(){

@@ -25,12 +25,13 @@ export function Icon({id}){
   return <svg height="20" width="20" viewBox="0 0 24 24" fill={id==='star'?'currentColor':'none'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={symbols[id]}/></svg>;
 }
 
-export function Sky({active,onVisit,paused,night,lighting,start,doorReturn,badges:collected}){
+export function Sky({active,onVisit,paused,start,doorReturn,badges:collected}){
   const host=useRef(null),pins=useRef(new Map()),cursor=useRef(null),map=useRef(null);
   const [state,setState]=useState(()=>({...((doorReturn||start!=='house')?entry(start):spawn),stop:start,gate:null}));
   const [mode,setMode]=useState(doorReturn?'walk':'view'),[shot,setShot]=useState(doorReturn?'house':null);
   const [ready,setReady]=useState(false), [flat,setFlat]=useState(false);
-  const [clock,setClock]=useState('studio'), [hour,setHour]=useState(11);
+  const [clock,setClock]=useState('cycle'), [hour,setHour]=useState(14.25), [playing,setPlaying]=useState(true);
+  const [dialogue,setDialogue]=useState(null), dialoguePanel=useRef(null);
   const visit=useRef(onVisit);visit.current=onVisit;
   useEffect(()=>{
     if(!active)return;
@@ -38,7 +39,7 @@ export function Sky({active,onVisit,paused,night,lighting,start,doorReturn,badge
     import('./expedition-map.js').then(({createMap})=>{
       if(!mounted)return;
       map.current=createMap(host.current,pins.current,cursor.current,{
-        start,doorReturn,onVisit:id=>visit.current(id),onStatus:setState,onClock:setHour,onFallback:()=>setFlat(true)
+        start,doorReturn,onVisit:id=>visit.current(id),onStatus:setState,onClock:setHour,onDialogue:setDialogue,onFallback:()=>setFlat(true)
       });
       setReady(true);
     }).catch(error=>{
@@ -53,13 +54,16 @@ export function Sky({active,onVisit,paused,night,lighting,start,doorReturn,badge
     const notify=()=>setMode('walk');el?.addEventListener('sky-walking',notify);
     return ()=>el?.removeEventListener('sky-walking',notify);
   },[]);
-  useEffect(()=>{if(clock==='studio')map.current?.setClock(lighting==='auto'?'local':night?'night':'day');},[ready,night,lighting,clock]);
+  useEffect(()=>{if(ready)map.current?.setClock('cycle',14.25,true);},[ready]);
+  useEffect(()=>{if(dialogue)dialoguePanel.current?.focus({preventScroll:true});},[dialogue]);
   useEffect(()=>{map.current?.setPaused(paused);},[ready,paused]);
   const here=stops.find(s=>s.id===state.stop);
-  const gate=stops.find(s=>s.id===state.gate);
-  const canEnter=Boolean(gate), minutes=Math.floor(hour*60+1e-4);
+  const speaker=stops.find(s=>s.id===dialogue);
+  const minutes=Math.floor(hour*60+1e-4);
   const timeText=String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
-  const switchClock=value=>{setClock(value);if(value!=='studio')map.current?.setClock(value,hour);};
+  const switchClock=()=>{const next=clock==='cycle'?'local':'cycle';setClock(next);setPlaying(true);map.current?.setClock(next,hour,true);};
+  const togglePlayback=()=>{const next=!playing;setPlaying(next);map.current?.setClock(clock,hour,next);};
+  const scrub=value=>{setClock('cycle');setPlaying(false);setHour(value);map.current?.setClock('cycle',value,false);};
   const begin=id=>{setMode('walk');setShot(null);map.current?.startWalk(id);};
   const select=id=>map.current?map.current.visit(id):onVisit(id);
   const locate=id=>{setShot(id);setMode('view');if(id)map.current?.look(id);else map.current?.reset();};
@@ -94,8 +98,14 @@ export function Sky({active,onVisit,paused,night,lighting,start,doorReturn,badge
       <div className="view-toggle" role="group" aria-label="탐험 방식"><button type="button" aria-pressed={mode==='view'} onClick={()=>changeMode('view')}>둘러보기</button><button type="button" aria-pressed={mode==='walk'} onClick={()=>{if(mode==='view'){if(shot)begin(shot);else changeMode('walk');}}}>걸어보기</button></div>
       {mode==='view'&&!shot&&<div className="launch-card"><small>01　/　CLOUD TERMINAL</small><strong>구름 급행 선착장</strong><span>돌계단 너머 작업실, 건너편엔 점프대로 닿는 정원.</span><button onClick={()=>begin()}>탐험 시작 <Icon id="arrow"/></button></div>}
       {mode==='walk'&&<div className="expedition-location"><small>SKY ISLES　/　ON FOOT</small><strong>{here?.name||'구름 사이'}</strong><span>{state.notice||directions[here?.id]||'WASD로 이동 · 드래그로 시점 회전'}</span></div>}
-      {state.notice&&<i className="transit-effect" aria-hidden="true"/>}
+      {speaker&&<div ref={dialoguePanel} className="expedition-dialogue" role="dialog" aria-label={speaker.name+' 안내'} tabIndex={-1}>
+        <span className="dialogue-portrait"><Icon id={speaker.id}/></span>
+        <div><small>구름섬 안내인</small><strong>{speaker.name}</strong><p>{detail[speaker.id]}</p></div>
+        <div className="dialogue-actions"><button type="button" onClick={()=>map.current?.dismiss()}>돌아가기</button><button type="button" onClick={()=>map.current?.interact()}><kbd>E</kbd> {stops.indexOf(speaker)>1?'게임 시작':'들어가기'}</button></div>
+      </div>}
+      {state.notice&&<div className="warp-message" role="status">{state.notice} <span>이동 중</span></div>}
       <div className="sky-tools">
+        {!flat&&mode==='walk'&&<button onClick={()=>map.current?.lookSky()} aria-label="하늘 보기"><Icon id="star"/></button>}
         <button onClick={()=>map.current?.setZoom(1.32)} aria-label="지도 확대"><Icon id="plus"/></button>
         <button onClick={()=>map.current?.setZoom(1/1.32)} aria-label="지도 축소"><Icon id="minus"/></button>
         <button onClick={()=>locate(null)} aria-label="처음 시점으로 돌아가기"><Icon id="reset"/></button>
@@ -104,12 +114,13 @@ export function Sky({active,onVisit,paused,night,lighting,start,doorReturn,badge
     {selected&&mode==='view'&&<div className="view-note" aria-live="polite"><div><span className="view-tag">SKY ISLES / {String(stops.indexOf(selected)+1).padStart(2,'0')}</span><strong>{selected.name}</strong><p>{detail[selected.id]}</p>{selected.id==='house'&&<button className="bridge-walk" type="button" onClick={()=>{begin('steps');}}>돌계단 걸어보기</button>}{selected.id!=='house'&&<button className="bridge-walk" type="button" onClick={()=>begin(selected.id)}>여기서 걸어보기</button>}</div><button className="sky-enter" onClick={()=>select(selected.id)}>{stops.indexOf(selected)>1?'게임 시작':'들어가기'} <Icon id="arrow"/></button></div>}
     <nav className="view-dock" aria-label="시점 바로가기"><button type="button" aria-pressed={!shot} onClick={()=>locate(null)}>전경</button>{stops.map(s=><button type="button" key={s.id} aria-pressed={shot===s.id} onClick={()=>locate(s.id)}><Icon id={s.id}/>{viewNames[s.id]}</button>)}</nav>
     <div className="sky-clock" role="group" aria-label="구름섬 시간">
-      <label htmlFor="clock-mode">하늘 시계</label>
-      <select id="clock-mode" value={clock} onChange={e=>switchClock(e.target.value)}>
-        <option value="studio">스튜디오 설정</option><option value="local">실제 시간</option><option value="cycle">2분짜리 하루</option><option value="manual">직접 조절</option>
-      </select>
-      <input aria-label="시간 이동" type="range" min="0" max="23.99" step=".05" value={hour} onChange={e=>{const n=+e.target.value;setClock('manual');setHour(n);map.current?.setClock('manual',n);}}/>
-      <output>{timeText}</output>
+      <button type="button" className="clock-play" aria-label={playing?'시간 정지':'시간 재생'} onClick={togglePlayback}>{playing?'Ⅱ':'▶'}</button>
+      <time className="clock-readout">{timeText}</time>
+      <div className="clock-track">
+        <input aria-label="시간 이동" type="range" min="0" max="23.99" step=".05" value={hour} onChange={e=>scrub(+e.target.value)}/>
+        <span aria-hidden="true"><b>00</b><b>06</b><b>12</b><b>18</b><b>24</b></span>
+      </div>
+      <button type="button" className="clock-source" aria-pressed={clock==='local'} aria-label="시스템 시간" onClick={switchClock}>{clock==='local'?'시스템 시간':'하루 5분'}</button>
     </div>
     <div className="sky-bar">
       <div className="sky-pad" aria-label="캐릭터 이동">
@@ -119,7 +130,7 @@ export function Sky({active,onVisit,paused,night,lighting,start,doorReturn,badge
       </div>
       <output className="visually-hidden" aria-label="캐릭터 위치" data-player-x={state.x} data-player-z={state.z} data-player-y={state.y}>{here?.name||'구름다리'}</output>
       <span className="sky-guide">{flat?'가벼운 모드 · 지도에서 탐험':mode==='walk'?'WASD · 방향키로 이동':'드래그로 회전 · 휠로 확대'} <a href="#studio-directory">게임·프로젝트 목록 ↓</a></span>
-      {mode==='walk'&&state.trip?<button className="sky-enter" onClick={()=>map.current?.interact()}><kbd>E</kbd> {state.trip} <Icon id="arrow"/></button>:canEnter?<button className="sky-enter" onClick={()=>select(gate.id)}><kbd>E</kbd> {gate.name} <Icon id="arrow"/></button>:<span className="walk-location">{mode==='walk'?'길을 따라 문이나 점프대를 찾아요':'드래그로 둘러보기'}</span>}
+      <span className="walk-location">{mode==='walk'?'가까이 가면 상호작용할 수 있어요':'드래그로 둘러보기'}</span>
     </div>
   </section>;
 }

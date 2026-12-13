@@ -170,3 +170,68 @@ html:has(.islands),body:has(.islands){overflow-x:clip}
 }
 @media(prefers-reduced-motion:reduce){.transit-effect{animation:none}}
 .islands .sky-clock output{display:inline-block;position:static;color:var(--hud-text);opacity:1;visibility:visible}
+
+/* Continuous sky colours; phase attributes remain useful for accessible HUD contrast. */
+.islands .sky-engine:is([data-sky-phase],[data-sky-phase=dusk],[data-sky-phase=night]){
+  background:linear-gradient(169deg,var(--sky-top,#68a8c8),var(--sky-mid,#a9dae8) 48%,var(--sky-horizon,#deedf0) 88%);
+}
+.archipelago[data-tour-mode=walk] .sky-tools{bottom:15%}
+.islands:not(.indoors) .lighting-controls{display:none}
+.islands .sky-clock{
+  color:#fff7df;background:#172843;border-color:#9db5d48f;
+  border-radius:999px;padding:5px 10px 5px 6px;gap:10px;min-height:43px;
+}
+.sky-clock .clock-play{background:#fadd9d;color:#263650;border-radius:50%;width:29px;height:29px;flex:none;font-size:13px;font-weight:900}
+.islands .sky-clock output{color:#fff8e9;min-width:42px}
+.sky-clock .clock-track{display:grid;gap:1px;min-width:72px;flex:1}
+.sky-clock .clock-track span{display:flex;justify-content:space-between;color:#d2def5;font:8px/1.2 ui-monospace,monospace}
+.sky-clock .clock-track input{appearance:none;min-width:0;width:clamp(92px,20vw,264px);height:7px;margin:4px 0 2px;background:linear-gradient(90deg,#263961,#f1bf7e 25%,#91d8e3 50%,#eeb594 75%,#33436d);border-radius:8px}
+.sky-clock input::-webkit-slider-thumb{appearance:none;background:#fff0c5;width:14px;height:14px;border-radius:50%;border:1px solid #4c5b76}
+.sky-clock input::-moz-range-thumb{background:#fff0c5;width:13px;height:13px;border-radius:50%;border:1px solid #4c5b76}
+.sky-clock .clock-source{color:#e2e9fa;font-size:11px;border:1px solid #8ea0c274;border-radius:999px;padding:7px 10px;white-space:nowrap}
+.sky-clock .clock-source[aria-pressed=true]{background:#394c74;color:#fff4db}
+.transit-tag,.interaction-prompt{
+  position:absolute;z-index:4;transform:translate(-50%,-100%);white-space:nowrap;
+  padding:6px 10px;border-radius:10px;background:#173048e9;color:#f7f7fa;
+  box-shadow:0 4px 14px #09142370;font:700 11px/1.25 system-ui,sans-serif;
+}
+.transit-tag{pointer-events:none;border:1px solid #a0fff1d9;color:#a5fff1}
+.transit-tag[data-kind=portal]{border-color:#d9a7ff;color:#edd4ff}
+.interaction-prompt{display:flex;gap:7px;align-items:center;pointer-events:auto;border:1px solid #ffdc9a;padding:8px 11px;font-size:13px;color:#fff0d1;z-index:6}
+.interaction-prompt::after,.transit-tag::after{content:"";position:absolute;width:7px;height:7px;transform:translate(-50%,-50%) rotate(45deg);left:50%;top:100%;background:#173048;border-right:1px solid currentColor;border-bottom:1px solid currentColor}
+.interaction-prompt[hidden],.transit-tag[hidden]{display:none!important}
+.interaction-prompt kbd,.dialogue-actions kbd{background:#fbdc98;color:#182944;border-radius:4px;padding:2px 4px;font-size:10px}
+.expedition-dialogue{
+  position:absolute;z-index:8;left:50%;bottom:15%;transform:translateX(-50%);width:min(536px,94%);
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;
+  color:#f8f0db;background:#142741f2;border:1px solid #e0bb7ddf;border-radius:16px;
+  padding:16px;box-shadow:0 12px 45px #050f2659;
+}
+.dialogue-portrait{display:grid;place-items:center;width:49px;height:49px;border:1px solid #e6c38a66;border-radius:13px;color:#ecce98;background:#33445d}
+.dialogue-portrait svg{width:25px;height:25px}
+.expedition-dialogue small{color:#ebc98d;font-size:10px;font-weight:750}
+.expedition-dialogue strong{display:block;font-size:19px;line-height:1.18}
+.expedition-dialogue p{font-size:12px;line-height:1.45;margin:5px 0 0;color:#e3eaf6}
+.dialogue-actions{display:grid;gap:7px}
+.dialogue-actions button{padding:6px 8px;min-height:31px;border-radius:7px;color:#e1eaff;font-size:11px;border:1px solid #8298ba75}
+.dialogue-actions button:last-child{background:#f4d69c;color:#202d47;font-weight:800}
+.dialogue-actions button:last-child kbd{background:#203354;color:#fff0d6}
+.sky-engine[data-travel]::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--warp,0);
+  background:radial-gradient(ellipse at 50% 49%,transparent 19%,#6bfff17a 61%,#b1fff1 100%);
+}
+.sky-engine[data-travel=portal]::after{
+  background:radial-gradient(ellipse at 50% 50%,#e6dcff29 15%,#9865fa9c 55%,#e7bdffd8 100%);
+}
+.warp-message{position:absolute;z-index:7;top:14%;left:50%;transform:translateX(-50%);text-align:center;border:1px solid #abbbedb7;border-radius:999px;background:#182744e8;color:#f2edff;font-weight:800;font-size:14px;padding:8px 13px;white-space:nowrap}
+.warp-message span{font-weight:500;color:#cab7ed;font-size:11px;margin-left:4px}
+@media(max-width:650px){
+ .sky-clock .clock-track input{width:100%}
+ .expedition-dialogue{grid-template-columns:auto 1fr;bottom:22%;padding:10px;gap:8px}
+ .dialogue-actions{display:flex;grid-column:1/-1;justify-content:flex-end}
+ .transit-tag{font-size:9px;padding:4px 6px}
+}
+
+.islands .sky-map :is(.sky-engine,.sky-preview){mask-image:none}
+.islands .archipelago[data-tour-mode=walk] .sky-pins{display:none}
+.islands .sky-clock .clock-readout{display:block;color:#fff8e9;font:750 12px/1 ui-monospace,monospace;min-width:40px;text-align:center}
