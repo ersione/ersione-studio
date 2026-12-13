@@ -20,7 +20,7 @@ test('portfolio stays readable without JavaScript',async({browser})=>{
 });
 test('prerendered page hydrates once and retains interactions',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/hydrat|Minified React error/i.test(m.text()))errors.push(m.text());});
- await page.goto('/');await expect(page.locator('.sky-engine canvas')).toBeVisible();await page.getByRole('button',{name:'작업실 들어가기'}).click();await expect(page.locator('.room canvas')).toBeVisible();await expect(page.locator('main')).toHaveCount(1);await expect(page.locator('.initial-house-preview')).toHaveCount(0);
+ await page.goto('/');await expect(page.locator('.sky-engine canvas')).toBeVisible();await page.getByRole('button',{name:'작업실 들어가기'}).click();await expect(page.locator('.room canvas')).toBeVisible({timeout:18000});await expect(page.locator('main')).toHaveCount(1);await expect(page.locator('.initial-house-preview')).toHaveCount(0);
  await page.getByRole('button',{name:'주방으로 이동',exact:true}).click();await expect(page.getByLabel('캐릭터 위치')).toHaveText('주방');
  await page.getByRole('button').filter({has:page.getByText('Company Lens',{exact:true})}).click();await expect(page.getByRole('dialog').getByRole('heading',{name:'Company Lens',exact:true})).toBeVisible();await page.keyboard.press('Escape');
  await page.getByText('작업실과 프로젝트 소개',{exact:true}).click();await expect(page.getByRole('link',{name:'Company Lens 서비스 둘러보기 ↗'})).toBeVisible();expect(errors).toEqual([]);

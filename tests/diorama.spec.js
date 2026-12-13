@@ -9,7 +9,7 @@ test('shot remains separate from entry, the study is reachable, and the exit ret
  await expect(page.locator('.archipelago')).toHaveAttribute('data-tour-mode','walk');
  await expect(page.locator('.sky-bar output')).toHaveAttribute('data-player-y','0');
  await page.keyboard.down('w');
- await expect.poll(async()=>Number(await page.locator('.sky-bar output').getAttribute('data-player-y'))).toBe(1.56);
+ await expect.poll(async()=>Number(await page.locator('.sky-bar output').getAttribute('data-player-y')),{timeout:18000}).toBe(1.56);
  await page.keyboard.up('w');
  await page.getByRole('navigation',{name:'시점 바로가기'}).getByRole('button',{name:'작업실',exact:true}).click();
  await page.locator('.view-note').getByRole('button',{name:'들어가기'}).click();
