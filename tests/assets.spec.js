@@ -7,8 +7,12 @@ async function saveArt(locator,out,vector=false){
     if(vector){
       canvas=document.createElement('canvas');
       canvas.width=1000;canvas.height=558;
+      const frame=el.cloneNode(true);
+      frame.setAttribute('width',String(canvas.width));
+      frame.setAttribute('height',String(canvas.height));
+      frame.setAttribute('preserveAspectRatio','xMidYMid slice');
       const image=new Image();
-      image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(el));
+      image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(frame));
       await image.decode();
       canvas.getContext('2d').drawImage(image,0,0,1000,558);
     }
@@ -52,11 +56,14 @@ async function generatePreviews(page){
   for(const [route,file] of [['place=house','room-preview'],['capture=house','house-base']]){
     await page.goto('/?'+route);
     await expect(page.locator('.room canvas')).toBeVisible();
-    await page.addStyleTag({content:'.house-toolbar,.player-hud,.movement-pad,.reset,.house-controls,.room-hint{visibility:hidden}.room{width:1080px;height:680px}'});
+    await page.addStyleTag({content:'.front-door,.house-toolbar,.player-hud,.movement-pad,.reset,.house-controls,.room-hint{visibility:hidden}.room{width:1080px;height:680px}'});
     await page.waitForTimeout(900);
     await page.locator('.room canvas').screenshot({path:'public/'+file+'.png'});
   }
   await page.setViewportSize({width:1280,height:720});
+  await page.goto('/?game=railway');
+  await expect(page.locator('.rail-cover svg')).toBeVisible();
+  await saveArt(page.locator('.rail-cover svg'),'railway',true);
   await page.goto('/?game=windward');
   await expect(page.locator('.ww canvas')).toBeVisible();
   await page.waitForTimeout(600);

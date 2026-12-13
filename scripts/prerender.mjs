@@ -9,7 +9,7 @@ import {siteUrl,siteName,ownerName,personalLinks} from '../src/site.js';
 const temporary=await mkdtemp(resolve('.prerender-'));
 try {
   const entry=join(temporary,'App.mjs');
-  await build({entryPoints:['src/App.jsx'],outfile:entry,bundle:true,platform:'node',format:'esm',packages:'external',loader:{'.css':'empty'},define:{'import.meta.env.BASE_URL':JSON.stringify('/')}});
+  await build({entryPoints:['src/App.jsx'],outfile:entry,bundle:true,platform:'node',format:'esm',packages:'external',loader:{'.css':'empty','.svg':'dataurl'},define:{'import.meta.env.BASE_URL':JSON.stringify('/')}});
   const {default:App}=await import(pathToFileURL(entry).href);
   const markup=renderToString(React.createElement(App));
   let html=await readFile('dist/index.html','utf8');

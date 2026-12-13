@@ -3,6 +3,8 @@ import {stops,landing} from './chart.js';
 import {projects} from '../projects.js';
 
 const symbols={
+  railway:'M5 16V5Q5 3 8 3h8q3 0 3 2v11q0 2-2 2H7q-2 0-2-2Zm0-5h14M12 3v8M8 14h1m6 0h1M9 18l-4 4m10-4 4 4',
+  starbound:'M11 2l2.6 7.4L21 12l-7.4 2.6L11 22l-2.6-7.4L1 12l7.4-2.6L11 2Zm8 0v5m-2.5-2.5h5',
   house:'M3 11 12 3l9 8v10h-6v-7H9v7H3z',
   windward:'M2 10 22 3l-7 19-4-8-9-4zm9 4L22 3',
   garden:'M12 20V9m0 6Q4 16 3 8q6-1 9 7 2-8 9-7-2 8-9 7Zm0-5Q6 6 12 2q6 4 0 8Z',
@@ -22,7 +24,7 @@ export function Icon({id}){
   return <svg height="20" width="20" viewBox="0 0 24 24" fill={id==='star'?'currentColor':'none'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={symbols[id]}/></svg>;
 }
 
-export function Sky({active,onVisit,paused,night,start,badges}){
+export function Sky({active,onVisit,paused,night,start,badges:collected}){
   const host=useRef(null),pins=useRef(new Map()),cursor=useRef(null),map=useRef(null);
   const [state,setState]=useState(()=>({...landing(start),stop:start}));
   const [ready,setReady]=useState(false), [flat,setFlat]=useState(false);
@@ -57,14 +59,14 @@ export function Sky({active,onVisit,paused,night,start,badges}){
         <h1>구름섬 작업실</h1>
         <p className="intro-copy"><b>Louis Kim</b>의 프로젝트와 게임이 사는 곳.</p>
       </div>
-      <button className="stamp-pill" onClick={()=>select('journal')}><Icon id="journal"/>여행 기록 <span>{badges.length} / 6</span></button>
+      <button className="stamp-pill" data-stop="journal" onClick={()=>onVisit('journal')}><Icon id="journal"/>여행 기록 <span>{collected.length} / {badges.length}</span></button>
     </div>
     <div className={'sky-map'+(flat?' sky-flat':'')+(ready?' sky-ready':'')}>
       <div ref={host} className="sky-engine"/>
-      {!ready&&<img className="sky-preview" src="/sky-base.webp" width="1460" height="940" alt="작업실, 구름 시장, 비행장, 정원과 천문대가 다리로 이어진 구름섬"/>}
+      {!ready&&<img className="sky-preview" src="/sky-base.webp" width="1460" height="940" alt="작업실, 구름 시장, 비행장, 정원, 천문대와 기차역이 다리로 이어진 구름섬"/>}
       <div className="sky-pins">
         {stops.map((s,i)=><button key={s.id} ref={el=>{if(el)pins.current.set(s.id,el);}} className="sky-pin" style={{'--pin':s.color}} data-stop={s.id}
-          aria-label={s.name+(i===2||i===3?' 게임 시작':' 들어가기')} onClick={()=>select(s.id)}>
+          aria-label={s.name+(i>=2?' 게임 시작':' 들어가기')} onClick={()=>select(s.id)}>
           <Icon id={s.id}/>{s.name}
         </button>)}
       </div>
@@ -99,11 +101,13 @@ export function Products({open}){
 }
 export function GameShelf({open}){
   return <section className="travel-section">
-    <div className="shelf-head"><h2>두 개의 모험</h2>
+    <div className="shelf-head"><h2>네 개의 모험</h2>
       <button onClick={()=>open('game')}>잠깐, 쉬어가기 · 레트로 게임기 <Icon id="arrow"/></button>
     </div>
     <div className="game-shelf">
       {[
+        ['railway','구름 급행','RAIL STRATEGY','섬을 잇는 열차를 편성하고 환승 시간을 맞춰 보세요.'],
+        ['starbound','별무리 원정대','DECK EXPEDITION','별자리를 따라 나만의 카드 덱과 유물을 모으세요.'],
         ['windward','바람의 항로','SKY FLIGHT','기체를 개조하고 세 하늘의 수호자에 도전하세요.'],
         ['garden','별빛 정원','LIGHT PUZZLE','별빛과 빗물을 이어 열두 정원을 깨워 보세요.']
       ].map(([id,title,en,detail])=><button className={'travel-ticket '+id} key={id} onClick={()=>open(id)}>
@@ -115,20 +119,21 @@ export function GameShelf({open}){
 }
 export const badges=[
   ['house','작업실에 들어가기'],...projects.map(p=>[p.id,p.name+' 둘러보기']),
-  ['windward','세 하늘을 모두 비행하기'],['garden','열두 정원을 모두 깨우기']
+  ['windward','세 하늘을 모두 비행하기'],['garden','열두 정원을 모두 깨우기'],
+  ['railway','구름 급행 운행 마치기'],['starbound','별무리 원정 완주하기']
 ];
 export function Journal({collected,open}){
   return <div className="sky-journal">
-    <p className="chart-kicker">OBSERVATORY　/　{collected.length} OF 6</p>
+    <p className="chart-kicker">OBSERVATORY　/　{collected.length} OF {badges.length}</p>
     <h2>별자리 수첩</h2>
     <svg viewBox="0 0 320 101" className="constellation" aria-hidden="true">
-      <path d="M28 59 89 24 122 73 174 33 226 68 293 21" fill="none" stroke="#b9d6fd" strokeDasharray="4 4"/>
-      {[[28,59],[89,24],[122,73],[174,33],[226,68],[293,21]].map(([x,y],i)=>
+      <path d="M19 54 61 21 99 70 143 31 184 72 222 28 262 65 300 26" fill="none" stroke="#b9d6fd" strokeDasharray="4 4"/>
+      {[[19,54],[61,21],[99,70],[143,31],[184,72],[222,28],[262,65],[300,26]].map(([x,y],i)=>
         <g key={i} transform={'translate('+x+' '+y+')'}><circle r="14" fill="#17274a"/>
           <path d="M0-11Q1-1 11 0 1 1 0 11-1 1-11 0-1-1 0-11Z" stroke="#f6dd97" fill={collected.includes(badges[i][0])?'#ffd068':'none'}/>
         </g>)}
     </svg>
-    <p>{collected.length===6?'여섯 별이 모여 새벽의 별자리가 완성됐어요.':'섬마다 숨은 별을 모아 밤하늘의 별자리를 완성하세요.'}</p>
+    <p>{collected.length===badges.length?'여덟 별이 모여 새벽의 별자리가 완성됐어요.':'섬마다 숨은 별을 모아 밤하늘의 별자리를 완성하세요.'}</p>
     {badges.map(([id,label])=><button key={id} onClick={()=>open(id)}><Icon id={id}/><span>{label}</span><strong>{collected.includes(id)?'★ 완료':'이동 →'}</strong></button>)}
   </div>;
 }

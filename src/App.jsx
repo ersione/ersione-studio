@@ -5,6 +5,7 @@ import {personalLinks,siteLinks} from './site';
 import {games} from './games';
 import Arcade from './Arcade';
 import {useLighting} from './use-lighting';
+import {stops} from './world/chart';
 import {Sky,Products,Journal,GameShelf,Icon,badges} from './world/Sky';
 import './style.css';
 import './mini-games.css';
@@ -15,6 +16,8 @@ import './world/sky.css';
 const House=React.lazy(()=>import('./House.jsx'));
 
 const campaigns = {
+  railway: React.lazy(() => import('./railway/Railway.jsx')),
+  starbound: React.lazy(() => import('./starbound/Starbound.jsx')),
   windward: React.lazy(() => import('./windward/Windward.jsx')),
   garden: React.lazy(() => import('./garden/Garden.jsx'))
 };
@@ -27,7 +30,7 @@ function Campaign({id,onExit,onComplete}){
     el.showModal();
     return ()=>el.close();
   },[]);
-  return <dialog ref={ref} className="campaign" aria-label={id==='garden'?'별빛 정원':'바람의 항로'} onCancel={e=>e.preventDefault()}>
+  return <dialog ref={ref} className="campaign" aria-label={stops.find(s=>s.id===id).name} onCancel={e=>e.preventDefault()}>
     <React.Suspense fallback={<button type="button" onClick={onExit}>불러오는 중 · 돌아가기</button>}>
       <Game onExit={onExit} onComplete={onComplete}/>
     </React.Suspense>
@@ -138,7 +141,7 @@ export default function App(){
     <section className="travel-section market-shelf"><div className="shelf-head">
       <h2>구름 시장</h2><span>Louis Kim의 프로젝트</span>
     </div><Products open={open}/></section>
-    <section className="studio-about" aria-labelledby="studio-about-title"><details><summary id="studio-about-title">작업실과 프로젝트 소개</summary><div className="studio-about-content"><p>Louis Kim의 개인 작업실이자 플레이그라운드입니다. Ersione이라는 이름으로 만드는 개인 프로젝트와 실험을 모으고, 구름섬의 바람의 항로와 별빛 정원, 작업실의 레트로 게임기를 즐길 수 있습니다.</p><div className="project-descriptions">{projects.map(project=><article key={project.id}><h3>{project.name}</h3><p>{project.description}</p><a href={project.url} target="_blank" rel="noreferrer">{project.name} 서비스 둘러보기 ↗</a>{project.repo&&<a href={project.repo} target="_blank" rel="noreferrer">{project.name} 공개 소스 ↗</a>}</article>)}</div><p className="games-description">게임 콘솔에서 {games.map(game=>game.name).join(' · ')}를 만나보세요.</p></div></details></section>
+    <section className="studio-about" aria-labelledby="studio-about-title"><details><summary id="studio-about-title">작업실과 프로젝트 소개</summary><div className="studio-about-content"><p>Louis Kim의 개인 작업실이자 플레이그라운드입니다. Ersione이라는 이름으로 만드는 개인 프로젝트와 실험을 모으고, 구름섬의 구름 급행, 별무리 원정대, 바람의 항로와 별빛 정원, 작업실의 레트로 게임기를 즐길 수 있습니다.</p><div className="project-descriptions">{projects.map(project=><article key={project.id}><h3>{project.name}</h3><p>{project.description}</p><a href={project.url} target="_blank" rel="noreferrer">{project.name} 서비스 둘러보기 ↗</a>{project.repo&&<a href={project.repo} target="_blank" rel="noreferrer">{project.name} 공개 소스 ↗</a>}</article>)}</div><p className="games-description">게임 콘솔에서 {games.map(game=>game.name).join(' · ')}를 만나보세요.</p></div></details></section>
     <footer><div className="footer-credit"><span>만들고, 다듬고, 다시 만들기.</span><span>© {new Date().getFullYear()} Louis Kim · Ersione’s Studio</span></div><nav className="footer-links" aria-label="Louis Kim 바로가기">{personalLinks.map(link=><a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.name} ↗</a>)}</nav></footer>
 
     <dialog ref={dialog} data-panel={selected} aria-label={p?.name||({game:'레트로 게임기',market:'구름 시장',journal:'별자리 수첩'})[selected]}

@@ -6,6 +6,11 @@ test('map routes to the atelier, market, saved journal and both campaigns',async
   await page.goto('/');
   const pin=id=>page.locator('[data-stop="'+id+'"]');
   await expect(page.locator('.sky-ready')).toBeVisible();
+  const title=page.locator('.world-heading>div');
+  await page.getByRole('button',{name:'지도 확대'}).click();
+  await expect(title).toHaveCSS('opacity','0');
+  await page.getByRole('button',{name:'처음 시점으로 돌아가기'}).click();
+  await expect(title).toHaveCSS('opacity','1');
   await page.keyboard.press('e');
   await expect(page.locator('.room canvas')).toBeVisible();
   await page.getByRole('button',{name:'← 구름섬 지도'}).click();
@@ -44,7 +49,7 @@ test('touch-sized phone, no WebGL: all labels, walking, map zoom and games remai
   await page.goto('/');
   await expect(page.locator('.sky-flat.sky-ready')).toBeVisible();
   const pins=page.locator('.sky-pin');
-  await expect(pins).toHaveCount(5);
+  await expect(pins).toHaveCount(6);
   for(const pin of await pins.all())await expect(pin).toBeInViewport({ratio:.95});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const loc=page.getByLabel('캐릭터 위치');
@@ -59,4 +64,22 @@ test('touch-sized phone, no WebGL: all labels, walking, map zoom and games remai
   await page.getByRole('button',{name:'별빛 정원 닫기'}).tap();
   await expect(page.locator('.sky-ready')).toBeVisible();
   await context.close();
+});
+
+test('both new journeys open from their islands, return to their gates, and preserve existing stars',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('ers-studio-constellation-v1','["house","garden","windward"]'));
+  await page.goto('/');
+  await expect(page.locator('.sky-ready')).toBeVisible();
+  await expect(page.locator('.stamp-pill')).toContainText('3 / 8');
+  for(const [id,label,exit] of [['railway','구름 급행','구름 급행 닫기'],['starbound','별무리 원정대','게임 나가기']]){
+    await page.locator('[data-stop="'+id+'"]').click();
+    await expect(page).toHaveURL(new RegExp('game='+id+'$'));
+    const game=page.getByRole('dialog',{name:label,exact:true});
+    await game.getByRole('button',{name:exit,exact:true}).click();
+    await expect(page.locator('.sky-ready')).toBeVisible();
+    await expect(page.getByLabel('캐릭터 위치')).toHaveText(label);
+  }
+  await page.locator('.stamp-pill').click();
+  await expect(page.locator('.sky-journal button')).toHaveCount(8);
+  await expect(page.locator('.sky-journal').getByText('★ 완료',{exact:true})).toHaveCount(3);
 });

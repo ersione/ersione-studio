@@ -34,3 +34,13 @@ export function movePlayer(position,dx,dz) {
   for(let i=0;i<steps;i++){if(canStand(x+dx/steps,z))x+=dx/steps;if(canStand(x,z+dz/steps))z+=dz/steps;}
   return {x,z};
 }
+
+// The porch faces out of the cutaway's south edge. The handle is selectable
+// from anywhere; walkers interact from the inside of the same threshold.
+export const frontDoor={id:'exit',x:-1.03,y:1.19,z:4.88};
+export function placeExitTag(button,x,y,width,height){
+  if(!button)return;
+  button.hidden=x<30||x>width-30||y<0||y>height-45;
+  button.style.left=Math.min(width-62,Math.max(62,x))+'px';
+  button.style.top=y+'px';
+}
