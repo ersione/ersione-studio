@@ -35,12 +35,12 @@ test('mobile layout stays within viewport',async({page})=>{
 
 test('WebGL fallback preserves project access',async({page})=>{
  await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type.includes('webgl'))return null;return original.call(this,type,...args);};});
- await page.goto('');await expect(page.getByText('· 가벼운 모드',{exact:true})).toBeAttached();await page.getByRole('button',{name:'주방으로 이동',exact:true}).click();await expect(page.getByLabel('캐릭터 위치')).toHaveText('주방');const start=await page.getByLabel('캐릭터 위치').getAttribute('data-player-x');await page.keyboard.down('s');await expect.poll(()=>page.getByLabel('캐릭터 위치').getAttribute('data-player-x')).not.toBe(start);await page.keyboard.up('s');
+ await page.goto('/?place=house');await expect(page.getByText('· 가벼운 모드',{exact:true})).toBeAttached();await page.getByRole('button',{name:'주방으로 이동',exact:true}).click();await expect(page.getByLabel('캐릭터 위치')).toHaveText('주방');const start=await page.getByLabel('캐릭터 위치').getAttribute('data-player-x');await page.keyboard.down('s');await expect.poll(()=>page.getByLabel('캐릭터 위치').getAttribute('data-player-x')).not.toBe(start);await page.keyboard.up('s');
  await page.getByRole('button',{name:/Company Lens/}).click();await expect(page.getByRole('dialog')).toBeVisible();
 });
 test('room objects can be selected directly',async({page})=>{
  const THREE=await import('three');
- await page.setViewportSize({width:1440,height:1000});await page.goto('');
+ await page.setViewportSize({width:1440,height:1000});await page.goto('/?place=house');
  await expect(page.locator('canvas')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  const bounds=await page.locator('canvas').boundingBox();
@@ -55,7 +55,7 @@ test('room objects can be selected directly',async({page})=>{
 });
 
 for(const mode of ['day','night'])test(`character walks, interacts nearby, and pauses inside a dialog (${mode})`,async({page})=>{
- await page.goto('/');await page.getByLabel('작업실 조명',{exact:true}).selectOption(mode);await page.getByRole('button',{name:'작업방으로 이동',exact:true}).click();
+ await page.goto('/?place=house');await page.getByLabel('작업실 조명',{exact:true}).selectOption(mode);await page.getByRole('button',{name:'작업방으로 이동',exact:true}).click();
  const location=page.getByLabel('캐릭터 위치');await expect(location).toHaveText('작업방');
  const initial=await location.getAttribute('data-player-z');
  // Room camera finishes before the direction-relative walk begins.
@@ -70,7 +70,7 @@ for(const mode of ['day','night'])test(`character walks, interacts nearby, and p
  for(const name of ['주방','휴식방','거실']){await page.getByRole('button',{name:name+(name==='거실'?'로':'으로')+' 이동',exact:true}).click();await expect(location).toHaveText(name);}
 });
 test('touch movement stops on release',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.goto('/');const location=page.getByLabel('캐릭터 위치');
+ await page.setViewportSize({width:390,height:844});await page.goto('/?place=house');const location=page.getByLabel('캐릭터 위치');
  const initial=await location.getAttribute('data-player-x');const pad=page.getByRole('button',{name:'캐릭터 오른쪽으로 이동',exact:true});const b=await pad.boundingBox();
  await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await expect.poll(()=>location.getAttribute('data-player-x')).not.toBe(initial);await page.mouse.up();
  await page.waitForTimeout(150);const stopped=await location.getAttribute('data-player-x');await page.waitForTimeout(200);expect(await location.getAttribute('data-player-x')).toBe(stopped);

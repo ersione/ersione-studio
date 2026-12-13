@@ -13,14 +13,14 @@ test('initial HTML exposes portfolio, links and truthful structured data',async(
 });
 test('portfolio stays readable without JavaScript',async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});const page=await context.newPage();
- await page.goto('http://127.0.0.1:4177/');await expect(page.getByRole('heading',{level:1})).toBeVisible();await expect(page.getByAltText('거실, 작업방, 주방, 휴식방으로 이어지는 Ersione의 작은 집')).toBeVisible();
+ await page.goto('http://127.0.0.1:4177/');await expect(page.getByRole('heading',{level:1})).toBeVisible();await expect(page.getByAltText('작업실, 구름 시장, 비행장, 정원과 천문대가 다리로 이어진 구름섬')).toBeVisible();
  await page.getByText('작업실과 프로젝트 소개',{exact:true}).click();await expect(page.getByRole('link',{name:'Company Lens 서비스 둘러보기 ↗'})).toBeVisible();await expect(page.getByRole('heading',{name:'PogoAtlas',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  await page.screenshot({path:'test-results/seo-no-js.png',fullPage:true});await context.close();
 });
 test('prerendered page hydrates once and retains interactions',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/hydrat|Minified React error/i.test(m.text()))errors.push(m.text());});
- await page.goto('/');await expect(page.locator('.room canvas')).toBeVisible();await expect(page.locator('main')).toHaveCount(1);await expect(page.locator('.initial-house-preview')).toHaveCount(0);
+ await page.goto('/');await expect(page.locator('.sky-engine canvas')).toBeVisible();await page.getByRole('button',{name:'작업실 들어가기'}).click();await expect(page.locator('.room canvas')).toBeVisible();await expect(page.locator('main')).toHaveCount(1);await expect(page.locator('.initial-house-preview')).toHaveCount(0);
  await page.getByRole('button',{name:'주방으로 이동',exact:true}).click();await expect(page.getByLabel('캐릭터 위치')).toHaveText('주방');
  await page.getByRole('button').filter({has:page.getByText('Company Lens',{exact:true})}).click();await expect(page.getByRole('dialog').getByRole('heading',{name:'Company Lens',exact:true})).toBeVisible();await page.keyboard.press('Escape');
  await page.getByText('작업실과 프로젝트 소개',{exact:true}).click();await expect(page.getByRole('link',{name:'Company Lens 서비스 둘러보기 ↗'})).toBeVisible();expect(errors).toEqual([]);
@@ -30,4 +30,15 @@ test('crawl controls list only real canonical pages',async({request})=>{
  const robots=await request.get('/robots.txt');expect(robots.status()).toBe(200);expect(await robots.text()).toContain('Allow: /');expect(await robots.text()).toContain('Sitemap: https://studio.ersione.com/sitemap.xml');
  const sitemap=await request.get('/sitemap.xml');expect(sitemap.status()).toBe(200);expect(sitemap.headers()['content-type']).toContain('xml');const xml=await sitemap.text();expect(xml).toContain('<loc>https://studio.ersione.com/</loc>');expect((xml.match(/<loc>/g)||[]).length).toBe(1);expect(xml).not.toContain('capture=');
  expect((await request.get('/missing-page-for-seo-check')).status()).toBe(404);
+});
+
+test('the GitHub profile banner is a standalone 1500×500 PNG',async({request,page})=>{
+  const url='/profile/sky-isles.png';
+  const res=await request.get(url);
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toContain('image/png');
+  expect((await res.body()).subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a');
+  await page.goto(url);
+  await expect(page.locator('img')).toHaveJSProperty('naturalWidth',1500);
+  await expect(page.locator('img')).toHaveJSProperty('naturalHeight',500);
 });

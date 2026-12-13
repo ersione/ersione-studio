@@ -144,3 +144,9 @@ dialog .console-caption { margin-top: 6px; }
 .project-descriptions a { display:block; text-decoration:underline; text-underline-offset:3px; }
 .night .studio-about,.night .project-descriptions h3 { color:#c4cfbc; }
 @media(max-width:650px) { .project-descriptions { grid-template-columns:1fr; gap:8px; } .studio-about summary { font-size:11px; } }
+/* Leave space for the browser toolbar even with taller local CJK fonts. */
+.arcade-hub .console-screen .arcade-library { margin-block: 8px; }
+.arcade-hub .library-sound { margin-top: 5px; }
+@media (max-width: 350px) {
+  .arcade-hub .console-bottom { display: none; }
+}

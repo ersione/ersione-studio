@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 async function prepare(page,{fallback=true,time='2026-10-16T06:59:50Z'}={}){
  if(fallback)await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type.includes('webgl')?null:original.call(this,type,...args);};});
- await page.clock.install({time:new Date(time)});await page.goto('/');await expect(page.locator('.room canvas')).toBeVisible();
+ await page.clock.install({time:new Date(time)});await page.goto('/?place=house');await expect(page.locator('.room canvas')).toBeVisible();
 }
 async function lighting(page,night){await expect(page.locator('main')).toHaveAttribute('data-dark',String(night));await expect(page.locator('.room canvas')).toHaveAttribute('data-lighting',night?'night':'day');}
 test.use({timezoneId:'UTC'});
