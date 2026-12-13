@@ -5,6 +5,7 @@ import {populateExpedition} from './expedition-scene.js';
 import {nodes,entry,courtyard,spawn,spans,drift,region,surface,transit,walkExpedition,nearbyTrip,nearbyGate,transitPos,localHour} from './expedition-terrain.js';
 
 import {advanceSkyClock,celestial} from './sky-clock.js';
+import {placeIslandPins} from './pin-layout.js';
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi)), approach=(a,b,k)=>a+(b-a)*k;
 const arrows=['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d'];
 const viewCenter=new T.Vector3(-.80,-.4,3);
@@ -53,7 +54,7 @@ export function createMap(host,pins,cursor,{start,doorReturn,onVisit,onStatus,on
   let last=performance.now(), frame=0, lastDraw=0, visible=true, paused=false, dirty=true,w=1,h=1,fit=1,step=0,facing=1,lastState='';
   const target=new T.Vector3(),eye=new T.Vector3(),mark=new T.Vector3(),desired=new T.Vector3(),lookAt=new T.Vector3(),ray=new T.Raycaster();
   const keys=new Set(), signal=new AbortController();
-  let pad=[0,0],pointer=null;
+  let pad=[0,0],pointer=null,lastLayout='';
   const on=(el,n,fn,opts)=>el.addEventListener(n,fn,{...opts,signal:signal.signal});
   function resize(){
     w=host.clientWidth||1;h=host.clientHeight||1;fit=Math.min(w/(w<640?86:79),h/53);
@@ -98,7 +99,7 @@ export function createMap(host,pins,cursor,{start,doorReturn,onVisit,onStatus,on
     const zoom=shotZoom*zf,ratio=fit*zoom;
     desired.copy(shot?new T.Vector3(shot.x,shot.y+1,shot.z):viewCenter);
     if(!renderer&&mode==='walk')desired.set(position.x,position.y+.67,position.z);
-    target.lerp(desired,forceSky||reduced||capture?1:Math.min(1,dt*9));
+    target.lerp(desired,forceSky||reduced||capture||(!shot&&mode==='view')?1:Math.min(1,dt*9));
     atlas.position.set(66*Math.sin(a),43,66*Math.cos(a)).add(target);
     atlas.lookAt(target);atlas.left=-w/ratio/2;atlas.right=-atlas.left;
     atlas.top=h/ratio/2;atlas.bottom=-atlas.top;
@@ -114,9 +115,31 @@ export function createMap(host,pins,cursor,{start,doorReturn,onVisit,onStatus,on
   }
   function draw(c){
     const walking=mode==='walk';
-    for(const n of nodes){
-      const d=drift(n,reduced?0:t);
-      project(pins.get(n.id),n.x+d[0],n.y+d[1]+(n.i===0?.65:.10),n.z+d[2]+n.r*.36,c);
+    const chartLabels=!walking&&!detail;
+    const layoutKey=[chartLabels,w,h,zf,atlasYaw].join(':');
+    if(layoutKey!==lastLayout){
+      lastLayout=layoutKey;
+      if(!chartLabels){for(const pin of pins.values())pin.hidden=true;}
+      else{
+        const rows=[];
+        for(const n of nodes){
+          const el=pins.get(n.id);if(!el)continue;
+          // The chart names locations; scenery drifts underneath a stable control.
+          el.hidden=false;
+          mark.set(n.x,n.y+(n.i===0?.65:.10),n.z+n.r*.36).project(c);
+          rows.push({id:n.id,x:(mark.x+1)*w/2,y:(1-mark.y)*h/2,width:el.offsetWidth,height:el.offsetHeight});
+        }
+        const area=host.getBoundingClientRect();
+        const overlay=host.closest('.archipelago');
+        const obstacles=Array.from(overlay?.querySelectorAll('.launch-card,.view-toggle,.sky-tools,.world-heading>div,.stamp-pill')??[]).flatMap(el=>{
+          const box=el.getBoundingClientRect();
+          return box.width&&box.height?[{left:box.left-area.left,right:box.right-area.left,top:box.top-area.top,bottom:box.bottom-area.top}]:[];
+        });
+        for(const {id,x,y} of placeIslandPins(rows,w,h,obstacles)){
+          const el=pins.get(id);
+          el.style.left=x+'px';el.style.top=y+'px';
+        }
+      }
     }
     project(cursor,position.x,position.y+2.1,position.z,c);
     const worldTime=reduced?0:t;
@@ -124,7 +147,7 @@ export function createMap(host,pins,cursor,{start,doorReturn,onVisit,onStatus,on
     for(const item of transit){
       const el=markers.get(item.id),[x,y,z]=transitPos(item,'a',worldTime);
       project(el,x,y+3+(item.kind==='portal'?.65:0),z,c);
-      el.hidden=el.hidden||walking&&(Math.hypot(x-position.x,z-position.z)>16||close?.id===item.id)||Boolean(transfer||dialogue);
+      el.hidden=el.hidden||!walking||Math.hypot(x-position.x,z-position.z)>16||close?.id===item.id||Boolean(transfer||dialogue);
     }
     if(walking&&!transfer&&!dialogue&&(close||gate)){
       const [x,y,z]=close?transitPos(close,'a',worldTime):[gate.g[0]+drift(gate,worldTime)[0],gate.g[1]+drift(gate,worldTime)[1],gate.g[2]+drift(gate,worldTime)[2]];

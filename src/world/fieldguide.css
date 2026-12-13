@@ -74,7 +74,8 @@
  .islands .studio-header{min-height:53px;gap:5px}
  .islands .wordmark{font-size:15px}
  .islands .wordmark svg{width:17px;height:17px;margin:0}
- .islands .studio-header .common-links{display:none}
+ .islands .studio-header .common-links{display:flex;flex-basis:100%;justify-content:center;order:3}
+ .islands .studio-header .common-links .eds-navigation__link{font-size:12px;padding:7px 10px;min-height:32px}
  .islands .lighting-controls .eds-select{min-height:34px}
  .islands:not(.indoors) .archipelago{min-height:calc(100svh - 55px)}
  .islands .archipelago .world-heading{padding-top:13px}
@@ -235,3 +236,13 @@ html:has(.islands),body:has(.islands){overflow-x:clip}
 .islands .sky-map :is(.sky-engine,.sky-preview){mask-image:none}
 .islands .archipelago[data-tour-mode=walk] .sky-pins{display:none}
 .islands .sky-clock .clock-readout{display:block;color:#fff8e9;font:750 12px/1 ui-monospace,monospace;min-width:40px;text-align:center}
+
+/* Centre-based placement keeps every label inside the chart and stable to click. */
+.islands .sky-ready .sky-pin[data-stop]{transform:translate(-50%,-50%)}
+.islands:not(.indoors) .archipelago{grid-template-columns:minmax(0,1fr)}
+.islands .archipelago :is(.sky-map,.sky-bar,.sky-clock,.view-dock){min-width:0}
+@media(max-width:750px){
+ .islands .archipelago .world-heading>div{min-width:0;max-width:calc(100% - 100px)}
+ .islands .archipelago .intro-copy{white-space:normal;overflow-wrap:break-word}
+ .islands .sky-bar .walk-location{display:none}
+}

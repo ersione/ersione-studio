@@ -87,7 +87,7 @@ export function Sky({active,onVisit,paused,start,doorReturn,badges:collected}){
       <div>
         <p className="chart-kicker">THE SKY ISLES</p>
         <h1>구름섬 작업실</h1>
-        <p className="intro-copy">선착장에서 출발해, 구름 위에 숨은 길을 찾아요.</p>
+        <p className="intro-copy">Louis Kim의 작은 작업실. 선착장에서 구름 위에 숨은 길을 찾아요.</p>
       </div>
       <button className="stamp-pill" data-stop="journal" onClick={()=>onVisit('journal')}><Icon id="journal"/>여행 기록 <span>{collected.length} / {badges.length}</span></button>
     </div>
