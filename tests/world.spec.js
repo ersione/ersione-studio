@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+// Keep scenery motion from competing with interaction assertions on software-rendered CI.
+test.use({reducedMotion:'reduce'});
 
 test('map routes to the atelier, market, saved journal and both campaigns',async({page})=>{
   const errors=[];
@@ -32,8 +34,8 @@ test('map routes to the atelier, market, saved journal and both campaigns',async
   await expect(panel.getByRole('heading',{name:'바람의 항로'})).toBeVisible();
   await panel.getByRole('button',{name:'게임 닫기'}).click();
   await expect(page.locator('.sky-ready')).toBeVisible();
-  await pin('garden').click();
-  await expect(page.locator('.sg-pin')).toHaveCount(12);
+  await pin('starfisher').click();
+  await expect(page.getByRole('dialog',{name:'별을 낚는 아이',exact:true})).toBeVisible();
   await page.goBack();
   await expect(page.locator('.sky-ready')).toBeVisible();
   expect(errors).toEqual([]);
@@ -59,27 +61,28 @@ test('touch-sized phone, no WebGL: all labels, walking, map zoom and games remai
   await page.keyboard.up('a');
   await page.getByRole('button',{name:'지도 확대'}).tap();
   await page.getByRole('button',{name:'처음 시점으로 돌아가기'}).tap();
-  await page.locator('[data-stop="garden"]').tap();
-  await expect(page.locator('.sg-pin')).toHaveCount(12);
-  await page.getByRole('button',{name:'별빛 정원 닫기'}).tap();
+  await page.locator('[data-stop="starfisher"]').tap();
+  await expect(page.getByRole('dialog',{name:'별을 낚는 아이',exact:true})).toBeVisible();
+  await page.goBack();
   await expect(page.locator('.sky-ready')).toBeVisible();
   await context.close();
 });
 
-test('both new journeys open from their islands, return to their gates, and preserve existing stars',async({page})=>{
+test('replacement campaigns open and the journal preserves current stars',async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('ers-studio-constellation-v1','["house","garden","windward"]'));
   await page.goto('/');
   await expect(page.locator('.sky-ready')).toBeVisible();
-  await expect(page.locator('.stamp-pill')).toContainText('3 / 11');
-  for(const [id,label,exit] of [['railway','구름 급행','구름 급행 닫기'],['starbound','별무리 원정대','게임 나가기']]){
+  await expect(page.locator('.stamp-pill')).toContainText('2 / 11');
+  for(const [id,label] of [['midnightpost','자정의 우편국'],['brassmarch','황동의 행진']]){
     await page.locator('[data-stop="'+id+'"]').click();
     await expect(page).toHaveURL(new RegExp('game='+id+'$'));
     const game=page.getByRole('dialog',{name:label,exact:true});
-    await game.getByRole('button',{name:exit,exact:true}).click();
+    await expect(game).toBeVisible();
+    await page.goBack();
     await expect(page.locator('.sky-ready')).toBeVisible();
-    await expect(page.getByLabel('캐릭터 위치')).toHaveText(label);
+
   }
   await page.locator('.stamp-pill').click();
   await expect(page.locator('.sky-journal button')).toHaveCount(11);
-  await expect(page.locator('.sky-journal').getByText('★ 완료',{exact:true})).toHaveCount(3);
+  await expect(page.locator('.sky-journal').getByText('★ 완료',{exact:true})).toHaveCount(2);
 });

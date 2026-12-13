@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {stops as originalStops} from './chart.js';
+import {campaignInfo} from './campaigns.js';
 import {expansion} from './expansion.js';
 import {Button} from '@ersione/design-system/react';
 const stops=[...originalStops,...expansion];
@@ -8,13 +9,13 @@ import {projects} from '../projects.js';
 
 const symbols={
   skydefense:'M4 21V6h4v4h3V6h3v4h3V6h3v15H4Zm6 0v-5h4v5',
-  cloudracer:'M4 14l4-6h8l4 6v4H4v-4Zm3 4v2m10-2v2M7 14h3m4 0h3',
-  starsurvival:'M3 4l8 7M7 3l5 5m1 1a6 6 0 1 1-4 4',
-  railway:'M5 16V5Q5 3 8 3h8q3 0 3 2v11q0 2-2 2H7q-2 0-2-2Zm0-5h14M12 3v8M8 14h1m6 0h1M9 18l-4 4m10-4 4 4',
-  starbound:'M11 2l2.6 7.4L21 12l-7.4 2.6L11 22l-2.6-7.4L1 12l7.4-2.6L11 2Zm8 0v5m-2.5-2.5h5',
+  deeplight:'M2 12q4-7 12-6 4 0 5 5l3-3v8l-3-3q-1 5-5 5-8 1-12-6Zm9 0a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z',
+  thunderband:'M6 16V5l13-3v12M6 16a3 3 0 1 1-2-1m15-1a3 3 0 1 1-2-1M6 9l13-3',
+  midnightpost:'M3 6h18v13H3zM3 7l9 7 9-7M3 18l6-7m6 0 6 7',
+  brassmarch:'M8 3h8v3l3 2 3-1v8l-3-1-3 2v4H8v-4l-3-2-3 1V7l3 1 3-2zm1 9a3 3 0 1 0 6 0 3 3 0 0 0-6 0Z',
   house:'M3 11 12 3l9 8v10h-6v-7H9v7H3z',
   windward:'M2 10 22 3l-7 19-4-8-9-4zm9 4L22 3',
-  garden:'M12 20V9m0 6Q4 16 3 8q6-1 9 7 2-8 9-7-2 8-9 7Zm0-5Q6 6 12 2q6 4 0 8Z',
+  starfisher:'M17 2l1.2 3.8L22 7l-3.8 1.2L17 12l-1.2-3.8L12 7l3.8-1.2L17 2ZM13 9q-6 5-6 10m0 0a3 3 0 0 1-4-3m4 3a3 3 0 0 0 4-2',
   market:'M4 10v10h16V10M2 10l3-7h14l3 7q-2 4-5 0-2 4-5 0-3 4-5 0-3 4-5 0Zm7 10v-5h6v5',
   journal:'M12 21 3 16V4l9 4 9-4v12zM12 21V8',
   star:'M12 1Q13 11 23 12 13 13 12 23 11 13 1 12 11 11 12 1Z',
@@ -75,9 +76,9 @@ export function Sky({active,onVisit,paused,start,doorReturn,badges:collected}){
   const locate=id=>{setShot(id);setMode('view');if(id)map.current?.look(id);else map.current?.reset();};
   const changeMode=value=>{setMode(value);map.current?.setMode(value);};
   const selected=stops.find(s=>s.id===shot);
-  const detail={...Object.fromEntries(expansion.map(g=>[g.id,g.description])),house:'하단 마당에서 돌계단을 오르면 만나는 하늘 작업실.',market:'세 작업대에서 Ersione의 프로젝트를 만나보세요.',windward:'등대 아래 격납고에서 떠나는 하늘 항해.',garden:'물길과 빛이 모이는 작은 정원.',starbound:'돔 아래 망원경에서 시작되는 별빛 원정.',railway:'목조 역에 들어오는 구름섬 셔틀.'};
-  const directions={railway:'오른쪽 돌계단은 작업실 · 왼쪽 나무다리는 비행장',house:'아래 마당 오른쪽의 청록색 점프대로 정원행',garden:'꽃길 오른쪽 보라색 차원문은 천문대행',starbound:'보라색 차원문을 열면 정원으로 돌아가요',windward:'선로 옆 나무다리를 건너면 구름 급행',market:'남쪽은 작업실 · 서쪽 돌계단을 오르면 폭풍 요새',skydefense:'돌계단을 내려가면 구름 시장',cloudracer:'청록색 점프대로 기차역으로 돌아가요',starsurvival:'차원문을 열면 별빛 정원으로 돌아가요'};
-  const viewNames={...Object.fromEntries(expansion.map(g=>[g.id,g.short])),house:'작업실',market:'구름 시장',windward:'비행장',garden:'정원',starbound:'천문대',railway:'기차역'};
+  const detail={...Object.fromEntries(campaignInfo.map(g=>[g.id,g.gateText])),house:'하단 마당에서 돌계단을 오르면 만나는 하늘 작업실.',market:'세 작업대에서 Ersione의 프로젝트를 만나보세요.'};
+  const directions={midnightpost:'돌계단은 작업실 · 나무다리는 비행장 · 점프대는 심해 등대',house:'아래 마당 오른쪽의 청록색 점프대로 별고리 절벽행',starfisher:'차원문을 열면 황동 시계탑 또는 폭풍 극장으로 이어져요',brassmarch:'차원문을 열면 별고리 절벽으로 돌아가요',windward:'선로 옆 나무다리를 건너면 자정 기차역',market:'남쪽은 작업실 · 서쪽 돌계단을 오르면 폭풍 요새',skydefense:'돌계단을 내려가면 구름 시장',deeplight:'청록색 점프대로 자정 기차역으로 돌아가요',thunderband:'차원문을 열면 별고리 절벽으로 돌아가요'};
+  const viewNames={...Object.fromEntries(campaignInfo.map(g=>[g.id,g.short])),house:'작업실',market:'구름 시장'};
   function padDown(e,x,z){
     changeMode('walk');e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);map.current?.setDirection(x,z);
   }
@@ -102,7 +103,7 @@ export function Sky({active,onVisit,paused,start,doorReturn,badges:collected}){
       </div>
       <i ref={cursor} className="sky-cursor" aria-hidden="true"/>
       <div className="view-toggle" role="group" aria-label="탐험 방식"><button type="button" aria-pressed={mode==='view'} onClick={()=>changeMode('view')}>둘러보기</button><button type="button" aria-pressed={mode==='walk'} onClick={()=>{if(mode==='view'){if(shot)begin(shot);else changeMode('walk');}}}>걸어보기</button></div>
-      {mode==='view'&&!shot&&<div className="launch-card"><small>01　/　CLOUD TERMINAL</small><strong>구름 급행 선착장</strong><span>돌계단 너머 작업실, 건너편엔 점프대로 닿는 정원.</span><button onClick={()=>begin()}>탐험 시작 <Icon id="arrow"/></button></div>}
+      {mode==='view'&&!shot&&<div className="launch-card"><small>01　/　CLOUD TERMINAL</small><strong>자정 기차역 선착장</strong><span>돌계단 너머 작업실, 바다로 내려가는 길엔 심해 등대.</span><button onClick={()=>begin()}>탐험 시작 <Icon id="arrow"/></button></div>}
       {mode==='walk'&&<div className="expedition-location"><small>SKY ISLES　/　ON FOOT</small><strong>{here?.name||'구름 사이'}</strong><span>{state.notice||directions[here?.id]||'WASD로 이동 · 드래그로 시점 회전'}</span></div>}
       {speaker&&<div ref={dialoguePanel} className="expedition-dialogue" role="dialog" aria-label={speaker.name+' 안내'} tabIndex={-1}>
         <span className="dialogue-portrait"><Icon id={speaker.id}/></span>
@@ -156,13 +157,7 @@ export function GameShelf({open}){
       <button onClick={()=>open('game')}>잠깐, 쉬어가기 · 레트로 게임기 <Icon id="arrow"/></button>
     </div>
     <div className="game-shelf">
-      {[
-        ['railway','구름 급행','RAIL STRATEGY','섬을 잇는 열차를 편성하고 환승 시간을 맞춰 보세요.'],
-        ['starbound','별무리 원정대','DECK EXPEDITION','별자리를 따라 나만의 카드 덱과 유물을 모으세요.'],
-        ['windward','바람의 항로','SKY FLIGHT','기체를 개조하고 세 하늘의 수호자에 도전하세요.'],
-        ['garden','별빛 정원','LIGHT PUZZLE','별빛과 빗물을 이어 열두 정원을 깨워 보세요.'],
-        ...expansion.map(g=>[g.id,g.name,g.genre,g.description])
-      ].map(([id,title,en,detail])=><button className={'travel-ticket '+id} key={id} onClick={()=>open(id)}>
+      {campaignInfo.map(({id,name:title,genre:en,description:detail})=><button className={'travel-ticket '+id} key={id} onClick={()=>open(id)}>
         <span><small>{en}</small><strong>{title}</strong><span>{detail}</span></span>
         <i><Icon id="play"/></i>
       </button>)}
@@ -171,9 +166,7 @@ export function GameShelf({open}){
 }
 export const badges=[
   ['house','작업실에 들어가기'],...projects.map(p=>[p.id,p.name+' 둘러보기']),
-  ['windward','세 하늘을 모두 비행하기'],['garden','열두 정원을 모두 깨우기'],
-  ['railway','구름 급행 운행 마치기'],['starbound','별무리 원정 완주하기'],
-  ['skydefense','폭풍 요새 방어하기'],['cloudracer','협곡 랠리 완주하기'],['starsurvival','운석의 밤 버티기']
+  ...campaignInfo.map(({id,goal})=>[id,goal])
 ];
 export function Journal({collected,open}){
   return <div className="sky-journal">

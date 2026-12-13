@@ -1,13 +1,14 @@
 import {groundHeight,porch,rockContour,workshopIsland,inContour} from './terrace-terrain.js';
+import {campaignMeta} from './campaigns.js';
 // Positions on the horizontal XZ plane. The cabin faces along positive Z.
 // Each stop's gate is on its forecourt, away from the scenery and bridge posts.
 export const stops = [
   {id:'house', name:'작업실', x:-1.65, z:2.6, r:4.22, height:6.81, gate:[porch.x,porch.z], color:'#127765'},
   {id:'market',name:'구름 시장', x:1.3, z:-6.45, r:3.86, height:4.9, gate:[1.25,-4.4], color:'#745098'},
-  {id:'windward', name:'바람의 항로', x:-10.15, z:-2.9, r:3.24, height:4.1, gate:[-9,-1.45], color:'#c0472f'},
-  {id:'garden', name:'별빛 정원', x:9.05,z:.35,r:3.72,height:4.4,gate:[8.15,2.1],color:'#066c86'},
-  {id:'starbound',name:'별무리 원정대',x:5.05,z:7.85,r:2.1,height:2.85,gate:[4.55,8.55],color:'#6249b8'},
-  {id:'railway',name:'구름 급행',x:-9.48,z:6.87,r:3.08,height:3.3,gate:[-9.75,8.27],color:'#904220'}
+  {...campaignMeta.windward, x:-10.15, z:-2.9, r:3.24, height:4.1, gate:[-9,-1.45], color:'#c0472f'},
+  {...campaignMeta.starfisher, x:9.05,z:.35,r:3.72,height:4.4,gate:[8.15,2.1],color:'#066c86'},
+  {...campaignMeta.brassmarch,x:5.05,z:7.85,r:2.1,height:2.85,gate:[4.55,8.55],color:'#6249b8'},
+  {...campaignMeta.midnightpost,x:-9.48,z:6.87,r:3.08,height:3.3,gate:[-9.75,8.27],color:'#904220'}
 ];
 export const routes = [[0,1],[0,2],[1,2],[1,3],[3,4],[0,4],[2,5],[0,5]].map(([i,j])=>{
   const a=stops[i], b=stops[j], dx=b.x-a.x,dz=b.z-a.z, len=Math.hypot(dx,dz);

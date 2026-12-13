@@ -96,8 +96,8 @@ export function createMap(host,pins,cursor,{start,doorReturn,onVisit,onStatus,on
         // The studio sits forward of the market; keep its label on the lawn.
         if(id==='house')project(el,x-.92,0,z+3.58);
         else if(id==='windward')project(el,x,0,z+2.25);
-        else if(id==='starbound')project(el,x,0,z+2.26);
-        else if(id==='railway')project(el,x,0,z+2.54);
+        else if(id==='brassmarch')project(el,x,0,z+2.26);
+        else if(id==='midnightpost')project(el,x,0,z+2.54);
         else project(el,x,height,z-.71);
       });
       project(cursor,position.x,heightAtPlayer+2.24,position.z);
