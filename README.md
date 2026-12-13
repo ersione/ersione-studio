@@ -185,6 +185,8 @@ npm run update:images
 
 실제 지도·집·게임 화면에서 `public/sky-base.webp`, `room-preview.png`, `house-base.png`, `flight.webp`, `bloom.webp`와 1200×630 공유 이미지 `og-image.png`를 생성합니다. 지도 위치가 바뀌면 2D 모드에 쓰는 배경도 함께 갱신해야 합니다. 이미지 생성 후 결과를 확인하세요. 메신저의 기존 미리보기 캐시 반영에는 시간이 걸릴 수 있습니다.
 
+GitHub 프로필은 [구름섬 배너](https://studio.ersione.com/profile/sky-isles.png)를 정적 PNG(1500×500)로 불러옵니다. 별도 API나 시간대 계산이 필요 없습니다. 전체 이미지 갱신에 포함되며, 배너만 다시 만들려면 `UPDATE_PROFILE=1 npm run test:browser -- tests/assets.spec.js`를 사용합니다. `scripts/profile-card.html`에서 지도 렌더링 결과를 사용하며 기존 공유 이미지와 경로가 다릅니다.
+
 ## 배포
 
 `dist/`를 정적 호스팅에 배포할 수 있습니다. Vite의 기본 경로는 `/`이므로 하위 경로에 호스팅하려면 `vite.config.js`와 canonical·OG·사이트맵의 공개 URL을 함께 조정합니다.

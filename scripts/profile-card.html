@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Ersione’s Studio · The Sky Isles</title>
+<style>
+  body {
+    margin:0; width:1500px; height:500px; overflow:hidden; position:relative;
+    background:radial-gradient(ellipse at 18% 74%,#fff9d8bb,transparent 56%),
+               radial-gradient(ellipse at 75% 28%,#e9f9ff88,transparent 50%),
+               linear-gradient(174deg,#a8daf3,#d6eef6 65%,#ffe4cb);
+    color:#17344a; font-family:"DM Sans",Arial,sans-serif;
+  }
+  .sky { position:absolute; width:1170px; top:3px; left:472px;
+    mask-image:linear-gradient(to top,transparent,#000 8%); }
+  .atlas { position:absolute; inset:0; }
+  main { position:absolute; top:120px; left:101px; }
+  p { display:flex; align-items:center; gap:17px; margin:0; font:bold 21px Arial,sans-serif; letter-spacing:5px; }
+  h1 { margin:20px 0 0; font-size:102px; font-weight:800; line-height:.95; letter-spacing:-6px; }
+  em { font:italic 100px/1.1 "Playfair Display",Georgia,serif; letter-spacing:-5px; }
+</style>
+<body>
+  <svg class="atlas" viewBox="0 0 1500 500" fill="none" aria-hidden="true">
+    <defs>
+      <path id="spark" d="M0 -13 Q1 0 10 0 Q1 0 0 13 Q-1 0 -10 0 Q-1 0 0 -13" fill="#fffdf1"/>
+      <path id="gull" d="M-16 1 Q-8 -3 0 5 Q8 -3 16 1" stroke="#44809a" stroke-linecap="round" stroke-width="3"/>
+    </defs>
+    <circle cx="1405" cy="85" r="55" fill="#fff8cd"/>
+    <path d="M0 430 Q56 402 154 422 C526 496 604 290 481 328 S574 463 739 218 Q821 98 959 107"
+      stroke="#478298" stroke-width="3" opacity=".6" stroke-linecap="round" stroke-dasharray="6 10"/>
+    <use href="#gull" transform="translate(563 111) rotate(-15)"/>
+    <use href="#gull" transform="translate(657 85) scale(.7) rotate(-8)"/>
+    <use href="#gull" transform="translate(595 76) scale(.5) rotate(8)"/>
+    <use href="#spark" x="63" y="75"/><use href="#spark" x="385" y="78"/>
+    <use href="#spark" x="419" y="371"/><use href="#spark" x="564" y="168"/>
+    <use href="#spark" x="945" y="442"/><use href="#spark" x="1460" y="354"/>
+  </svg>
+  <!-- Reuse the exact orthographic render from the scene, without controls or name tags. -->
+  <img class="sky" alt="Five islands connected by rope bridges">
+  <main>
+    <p>
+      <svg width="38" height="38" viewBox="-20 -20 40 40" aria-hidden="true">
+        <path fill="#e76a35" d="M0 -20L5 -5L20 0L5 5L0 20L-5 5L-20 0L-5 -5Z"/>
+        <circle r="3.5" fill="#fff8cd"/>
+      </svg>
+      THE SKY ISLES
+    </p>
+    <h1>Ersione’s<br><em>Studio</em></h1>
+  </main>
+</body>
+</html>

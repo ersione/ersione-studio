@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {writeFile} from 'node:fs/promises';
+import {mkdir,writeFile} from 'node:fs/promises';
 
 async function saveArt(locator,out,vector=false){
   const b64=await locator.evaluate(async (el,vector)=>{
@@ -19,16 +19,35 @@ async function saveArt(locator,out,vector=false){
   await writeFile('public/'+out+'.webp',bytes);
 }
 test('generate orthographic world and house previews, game artwork and social card',async({page})=>{
-  test.skip(process.env.UPDATE_ASSETS!=='1','Explicit asset update only');
+  const full=process.env.UPDATE_ASSETS==='1';
+  test.skip(!full&&process.env.UPDATE_PROFILE!=='1','Explicit asset update only');
   await page.addInitScript(()=>localStorage.setItem('studio-lighting-mode','day'));
-  await page.setViewportSize({width:1460,height:940});
+  if(full)await generatePreviews(page);
+  // Show the clouds beyond the normal map bounds on the wide profile banner.
+  const panorama=await captureWorld(page,2200);
+  const scene=await panorama.evaluate(canvas=>canvas.toDataURL());
+  await page.setViewportSize({width:1500,height:500});
+  await page.goto('/scripts/profile-card.html');
+  await page.locator('.sky').evaluate(async(img,src)=>{img.src=src;await img.decode();},scene);
+  await page.evaluate(()=>document.fonts.ready);
+  await mkdir('public/profile',{recursive:true});
+  await page.screenshot({path:'public/profile/sky-isles.png',scale:'css'});
+});
+
+async function captureWorld(page,width){
+  await page.setViewportSize({width,height:940});
   await page.goto('/?capture=sky');
   await expect(page.locator('.sky-map')).toHaveClass(/sky-ready/);
-  await page.addStyleTag({content:'.sky-map{width:1460px;height:940px}'});
+  await expect(page.locator('.sky-map')).not.toHaveClass(/sky-flat/);
+  await page.addStyleTag({content:`.sky-map{width:${width}px;height:940px}`});
   const world=page.locator('.sky-engine canvas');
-  await expect(world).toHaveAttribute('width','1460');
+  await expect(world).toHaveAttribute('width',String(width));
   await page.waitForTimeout(400);
-  await saveArt(world,'sky-base');
+  return world;
+}
+
+async function generatePreviews(page){
+  await saveArt(await captureWorld(page,1460),'sky-base');
   await page.setViewportSize({width:1200,height:960});
   for(const [route,file] of [['place=house','room-preview'],['capture=house','house-base']]){
     await page.goto('/?'+route);
@@ -50,4 +69,4 @@ test('generate orthographic world and house previews, game artwork and social ca
   await page.locator('img').evaluate(img=>img.decode());
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:'public/og-image.png'});
-});
+}

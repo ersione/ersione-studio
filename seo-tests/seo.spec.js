@@ -31,3 +31,14 @@ test('crawl controls list only real canonical pages',async({request})=>{
  const sitemap=await request.get('/sitemap.xml');expect(sitemap.status()).toBe(200);expect(sitemap.headers()['content-type']).toContain('xml');const xml=await sitemap.text();expect(xml).toContain('<loc>https://studio.ersione.com/</loc>');expect((xml.match(/<loc>/g)||[]).length).toBe(1);expect(xml).not.toContain('capture=');
  expect((await request.get('/missing-page-for-seo-check')).status()).toBe(404);
 });
+
+test('the GitHub profile banner is a standalone 1500×500 PNG',async({request,page})=>{
+  const url='/profile/sky-isles.png';
+  const res=await request.get(url);
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toContain('image/png');
+  expect((await res.body()).subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a');
+  await page.goto(url);
+  await expect(page.locator('img')).toHaveJSProperty('naturalWidth',1500);
+  await expect(page.locator('img')).toHaveJSProperty('naturalHeight',500);
+});
