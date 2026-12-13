@@ -1,0 +1,178 @@
+/* A little travel atlas above the original Studio controls and console. */
+.islands {
+  --ink:#18364b;--muted-ink:#466175;--paper:#f9f8f2;--tag:#fffef9;--edge:#23355326;
+  max-width:1440px;padding:0 clamp(20px,5.8vw,84px);font-weight:500;
+}
+.islands.app:not(.night)::before{
+  background:radial-gradient(ellipse at 18% 37%,#fff6cb78,transparent 42%),
+    linear-gradient(181deg,#b6e2f4,#dff0f4 46%,#ffecda 80%,#f9f8f2);
+}
+.islands.night {
+  --ink:#f2f5ff;--muted-ink:#c0cfe6;--paper:#101b35;--tag:#1b2c4e;--edge:#b1cdf339;
+}
+.islands.app.night::before {
+  background:radial-gradient(ellipse at 60% 46%,#526899 0,#203c62 46%,#111b36 88%);
+}
+.islands.app.indoors::before {background:var(--paper)}
+.islands:not(.indoors) .studio-header {border-bottom:1px solid var(--edge)}
+.islands .studio-header {padding-block:16px;position:relative;z-index:5}
+.islands .wordmark{display:flex;align-items:center;gap:5px;letter-spacing:-1.1px;color:var(--ink);font-size:22px}
+.islands .wordmark svg{width:27px;height:27px;color:#f27743;margin-right:3px}
+.islands .wordmark span{font-weight:400;color:var(--muted-ink);opacity:.55}
+.islands .eds-navigation {background:transparent;border:0}
+.islands .common-links .eds-navigation__link {padding:10px 15px;color:var(--ink);font-size:13px}
+.islands .common-links .eds-navigation__link[aria-current=page]{background:var(--tag);color:var(--ink);border-radius:30px;box-shadow:0 3px 12px #2c487813}
+.islands .lighting-controls .eds-select {border:1px solid var(--edge);background-color:var(--tag);color:var(--ink);border-radius:30px;min-height:40px;padding-left:18px}
+.archipelago {position:relative;isolation:isolate;color:var(--ink)}
+.world-heading{display:flex;align-items:flex-start;justify-content:space-between;padding-top:24px;pointer-events:none;position:absolute;inset:0 0 auto;z-index:3}
+.chart-kicker,.travel-ticket small,.product-ticket small {font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.17em;margin:0}
+.chart-kicker {color:var(--muted-ink)}
+.islands.app .archipelago h1 {margin:6px 0 4px;color:var(--ink);font-size:clamp(33px,3.45vw,56px);line-height:1.35;letter-spacing:-.055em;font-weight:800}
+.islands.app .archipelago :is(.intro-copy,.intro-copy b){color:var(--muted-ink);font-size:14px}
+.stamp-pill,.sky-pin,.sky-tools button,.sky-pad button,.sky-enter,.studio-return button {display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--edge);background:var(--tag);color:var(--ink);padding:0 15px;font-size:13px;min-height:42px;border-radius:32px;box-shadow:0 4px 14px #13305c13;font-weight:700;white-space:nowrap;transition:background .18s,box-shadow .18s}
+.stamp-pill {pointer-events:auto}
+.stamp-pill span {font:700 12px system-ui,sans-serif;color:var(--muted-ink)}
+.sky-map{height:clamp(570px,72svh,790px);position:relative;overflow:hidden;margin:0 -5vw}
+.sky-engine,.sky-preview,.sky-pins{position:absolute;inset:0;width:100%;height:100%}
+.sky-engine canvas{touch-action:none;display:block}
+.sky-preview{object-fit:contain;pointer-events:none}
+.sky-pins{display:flex;gap:6px;flex-wrap:wrap;align-content:center;justify-content:center;pointer-events:none}
+.sky-pin {color:var(--pin);position:relative;min-height:38px;background:#fffef9;box-shadow:0 4px 0 #162c4216,0 8px 20px #37558016;pointer-events:auto}
+.sky-pin svg {width:17px;height:17px}
+.sky-pin:before {content:"";position:absolute;bottom:-6px;width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:1px;left:calc(50% - 6px)}
+.sky-ready .sky-pin {position:absolute;transform:translate(-50%,-100%)}
+.sky-pin[hidden],.sky-cursor[hidden]{display:none}
+.sky-ready .sky-pin:is([data-stop=house],[data-stop=journal],[data-stop=windward]) {transform:translate(-50%,0)}
+.sky-ready .sky-pin:is([data-stop=house],[data-stop=journal],[data-stop=windward]):before {top:-6px}
+.sky-pin:is(:hover,:focus-visible){background:#fff2bd;box-shadow:0 4px 0 #13284019,0 14px 24px #172d523a;z-index:5}
+.sky-cursor {display:none;position:absolute;pointer-events:none;width:0;height:0;border:7px solid transparent;border-top:10px solid #fff4b1;filter:drop-shadow(0 1px 3px #572913);transform:translate(-50%,-70%)}
+.sky-ready .sky-cursor:not([hidden]){display:block}
+.sky-tools {position:absolute;display:grid;right:5vw;bottom:40px;gap:7px}
+.sky-tools button,.sky-pad button{padding:0;width:42px;height:42px;touch-action:manipulation}
+.sky-pad{display:flex;gap:4px}
+.sky-pad button {user-select:none;touch-action:none;font:600 18px system-ui,sans-serif}
+.sky-tools button:hover,.sky-pad button:active,.stamp-pill:hover,.studio-return button:hover {box-shadow:0 5px 15px #13284030}
+.sky-bar,.shelf-head,.studio-return {display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sky-bar{margin-top:-10px;padding:10px 0 24px;position:relative}
+.sky-guide {display:flex;align-items:center;gap:14px;font-size:12px;color:var(--muted-ink)}
+.sky-guide strong{color:var(--ink)}
+.sky-guide span{padding:1px 14px;border-inline:1px solid var(--edge)}
+.sky-enter{background:#18364b;color:white;padding:0 17px;min-height:45px}
+.sky-enter kbd{font:600 11px system-ui,sans-serif;color:white;padding:2px 6px;border:1px solid #ffffff6b;border-radius:5px}
+.night .sky-enter{background:#3c4c83}
+.sky-enter svg{margin-left:4px}
+.sky-flat.sky-ready .sky-engine canvas[data-lighting=night]{filter:brightness(.71) hue-rotate(10deg)}
+.indoors .studio-return {padding:12px 0 20px;color:var(--ink)}
+.indoors .studio-return h1{color:var(--ink);font-size:24px;letter-spacing:-.06em;margin:0}
+.indoors .scene-section {height:clamp(610px,82svh,790px)}
+.indoors .room {margin:55px 0 0}
+.travel-section {border-top:1px solid var(--edge);padding:32px 0 40px;color:var(--ink)}
+.shelf-head {margin:0 0 19px;gap:10px}
+.shelf-head h2 {font-size:23px;letter-spacing:-.045em;margin:0;font-weight:800}
+.shelf-head button,.shelf-head>span {display:inline-flex;gap:9px;align-items:center;color:var(--muted-ink);font-size:13px;font-weight:600;padding:7px 0}
+.shelf-head button:hover{text-decoration:underline}
+.game-shelf,.product-shelf {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.travel-ticket{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:15px;isolation:isolate;text-align:left;overflow:hidden;border-radius:22px;min-height:clamp(216px,18vw,280px);padding:clamp(22px,2.5vw,38px);color:white;text-shadow:0 1px 10px #15244d65;background:#164153}
+.travel-ticket:before,.travel-ticket:after {content:"";position:absolute;inset:0;z-index:-2;transition:transform .4s;background:url('/flight.webp') no-repeat right center/cover}
+.travel-ticket.garden:before {background-image:url('/bloom.webp')}
+.travel-ticket:after {background:linear-gradient(20deg,#101a42ec 0%,#11204da8 31%,transparent 70%);z-index:-1}
+.travel-ticket:hover:before{transform:scale(1.035)}
+.travel-ticket small{color:#f8e5bd}
+.travel-ticket strong{display:block;font-size:clamp(26px,2.25vw,36px);margin:5px 0 6px;letter-spacing:-.05em;font-weight:800}
+.travel-ticket>span>span {font-size:14px;color:#e0edf9;word-break:keep-all}
+.travel-ticket i{display:grid;place-items:center;color:#172647;min-width:47px;height:47px;border-radius:50%;background:#fffdf1}
+.product-shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.product-ticket{display:flex;align-items:center;gap:16px;padding:23px 18px;border:1px solid var(--edge);border-radius:17px;text-align:left;background:var(--tag);color:var(--ink)}
+.product-ticket:hover{box-shadow:0 8px 20px #294d7e15}
+.product-ticket small {display:block;letter-spacing:.105em;font-size:9px}
+.product-ticket>span:nth-child(2){display:grid;gap:4px}
+.product-ticket strong{font-size:16px;letter-spacing:-.03em}
+.product-ticket>svg{margin-left:auto;width:16px;flex-shrink:0}
+.product-ticket>span>span,.product-ticket small {color:var(--muted-ink);font-size:12px}
+.product-ticket small{font-size:9px}
+[data-stall=pogo]{--tint-art:#ceefdf;--ink-art:#187c64}
+[data-stall=company]{--tint-art:#dce8ff;--ink-art:#295dc0}
+[data-stall=design]{--tint-art:#f0def4;--ink-art:#8e439c}
+.shop-icon,.project-poster{background:var(--tint-art);color:var(--ink-art);display:grid;place-items:center}
+.shop-icon{border-radius:14px;flex:0 0 49px;height:49px}
+.shop-icon svg{width:26px;height:26px}
+.project-poster{background:radial-gradient(circle at 65% 55%,var(--tint-art),transparent),repeating-linear-gradient(45deg,#ffffff73 0 1px,transparent 1px 11px),var(--tint-art);border-radius:14px;height:116px;margin:12px 0 22px}
+.project-poster svg {width:66px;height:66px;stroke-width:1.3}
+.islands.app dialog .close{z-index:3}
+.islands.app dialog[data-panel=market]{width:490px}
+.islands.app dialog .product-shelf{grid-template-columns:1fr}
+.islands.app dialog .product-ticket{padding:17px 15px}
+.islands.app dialog .eyebrow{color:var(--muted-ink)!important}
+.market-return {margin:22px 0 0;padding:8px 0;font-size:13px;font-weight:700}
+.islands.app dialog .constellation{width:100%;max-height:130px;background:radial-gradient(ellipse at bottom,#566697,#0e1c41);border-radius:12px}
+.islands.app .sky-journal button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-top:1px solid var(--edge);padding:12px 0;font-size:13px}
+.sky-journal button strong{margin-left:auto;color:var(--muted-ink);white-space:nowrap}
+.sky-journal button svg{flex-shrink:0}
+.islands.app .studio-about,.islands.app footer{border-color:var(--edge);color:var(--muted-ink)}
+.islands.app .studio-about-content :is(p,h3){color:var(--muted-ink)}
+.islands.app summary{cursor:pointer}
+@media(max-width:1030px){
+  .world-heading {padding-top:24px}
+  .sky-map{height:clamp(490px,71vw,665px)}
+  .product-shelf{grid-template-columns:1fr}
+  .product-ticket{padding:15px}
+  .sky-guide{font-size:0;gap:0}
+  .sky-guide strong{font-size:13px}
+  .sky-guide span{display:none}
+}
+@media(max-width:760px){
+  .world-heading {position:relative;pointer-events:auto}
+  .sky-map{height:max(300px,76vw);margin:0 -20px}
+  .sky-pin{font-size:11px;gap:4px;min-height:32px;padding:0 10px}
+  .sky-pin svg{width:14px;height:14px}
+  .sky-tools{right:20px;bottom:15px;display:flex;gap:4px}
+  .sky-tools button{min-height:34px;width:34px;height:34px}
+  .sky-tools button svg{width:16px;height:16px}
+  .sky-guide,.sky-tools button:nth-child(2){display:none}
+  .sky-bar{margin-top:0;padding:5px 0 22px}
+  .game-shelf{grid-template-columns:1fr}
+  .islands .studio-header{gap:6px;padding:12px 0 4px}
+  .islands .common-links .eds-navigation__link{min-height:36px;font-size:12px;padding:6px 14px}
+  .islands.app .archipelago :is(.intro-copy,.intro-copy b){font-size:12px}
+  .stamp-pill{min-height:39px;padding:0 11px;font-size:11px;gap:5px}
+  .stamp-pill svg{width:16px}
+  .stamp-pill span{font-size:11px}
+  .sky-pad button{width:37px;min-height:39px;height:39px}
+  .sky-enter {font-size:12px;min-height:40px}
+  .sky-enter kbd{display:none}
+  .travel-section{padding:22px 0}
+  .travel-ticket{min-height:203px}
+  .travel-ticket>span>span{font-size:13px}
+  .shelf-head h2{font-size:19px}
+  .shelf-head>span,.shelf-head button{font-size:11px}
+  .shelf-head button svg{width:15px}
+  .shelf-head{margin-bottom:12px}
+  .indoors .scene-section .room{margin-top:110px;height:calc(100% - 210px)}
+}
+@media(max-width:460px){
+  .sky-pin{padding:0 8px}
+  .sky-tools{right:18px;bottom:4px}
+  .sky-pin svg{display:none}
+  .sky-enter{padding:0 10px}
+  .sky-enter svg{width:16px;margin:0}
+  .islands.app .archipelago h1{font-size:29px}
+  .world-heading .intro-copy{white-space:nowrap}
+  .stamp-pill{margin-top:10px}
+  .sky-bar{gap:4px}
+  .islands.app dialog:not(:has(.arcade)){padding:31px 18px 24px}
+}
+@media(max-width:369px){
+  .sky-pad button{width:32px}
+  .stamp-pill{font-size:0;gap:3px;min-width:72px}
+  .islands .common-links .eds-navigation__link{padding:6px 10px}
+  .shelf-head h2{font-size:17px}
+  .shelf-head button{font-size:10px;gap:4px}
+  .sky-pin{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.travel-ticket:before{transition:none}}
+
+.islands.app::before{position:absolute;left:50%;width:100vw;transform:translateX(-50%)}
+.islands.app.night::before{background:radial-gradient(ellipse at 59% 29%,#546b9a 0,#203c62 31%,#111b36 69%)}
+.sky-engine,.sky-preview{mask-image:linear-gradient(to top,transparent,black 10%);mask-composite:intersect}
+.sky-ready .sky-pin[data-stop=windward]{color:#b3391e}
+@media(max-width:360px){.islands .wordmark{font-size:17px;gap:1px}.islands .wordmark svg{width:21px}}

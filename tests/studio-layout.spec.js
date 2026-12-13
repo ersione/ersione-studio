@@ -47,7 +47,7 @@ test('only public repositories have source links',async({page})=>{
 
 for(const fallback of [false,true])test(`wheel and two-finger pinch repaint during the gesture (fallback=${fallback})`,async({page,context})=>{
  if(fallback)await page.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type.includes('webgl')?null:original.call(this,type,...args);};});
- await page.setViewportSize({width:1280,height:900});await page.goto('/');
+ await page.setViewportSize({width:1280,height:900});await page.goto('/?place=house');
  const canvas=page.locator('.room canvas');await expect(canvas).toBeVisible();
  // Wait for textures and the initial camera fit, then send isolated input.
  await page.waitForTimeout(1200);const b=await canvas.boundingBox();

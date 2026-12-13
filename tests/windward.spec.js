@@ -1,0 +1,90 @@
+import {expect,test} from '@playwright/test'
+
+const url=process.env.WINDWARD_BASE_URL || '/'
+const route=url+'?game=windward'
+const key='ers-studio-windward-v1'
+
+test.use({launchOptions:{...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox','--disable-dev-shm-usage']}})
+
+test('Windward opens through Studio, renders flight, handles keyboard firing, pause and close',async({page},info)=>{
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(route)
+  const game=page.locator('.ww')
+  await expect(game.getByRole('heading',{name:'바람의 항로',exact:true})).toBeVisible()
+  await expect(game.getByRole('list',{name:'캠페인 항로'}).getByRole('listitem')).toHaveCount(3)
+  const canvas=game.locator('canvas')
+  await expect.poll(()=>canvas.evaluate(el=>el.getContext('2d').getImageData(el.width-8,8,1,1).data[2])).toBeGreaterThan(20)
+  await page.screenshot({path:info.outputPath('windward-title.png'),animations:'disabled'})
+  await game.getByRole('button',{name:'비행 시작',exact:true}).click()
+  await expect(game).toHaveAttribute('data-phase','flight')
+  await expect(game.getByRole('progressbar',{name:'항로 탐색'})).toBeVisible()
+  await page.keyboard.down('ArrowUp')
+  await page.keyboard.down('Space')
+  await expect.poll(async()=>Number(await game.locator('[data-energy]').getAttribute('data-energy'))).toBeLessThan(90)
+  await page.keyboard.up('ArrowUp')
+  await page.keyboard.up('Space')
+  await game.getByRole('button',{name:'소리 끄기'}).click()
+  await expect(game.getByRole('button',{name:'소리 켜기'})).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(game.getByRole('heading',{name:'잠시 착륙'})).toBeVisible()
+  const before=await game.getByRole('progressbar',{name:'항로 탐색'}).getAttribute('aria-valuenow')
+  await page.waitForTimeout(425)
+  await expect(game.getByRole('progressbar',{name:'항로 탐색'})).toHaveAttribute('aria-valuenow',before)
+  await game.getByRole('button',{name:'비행 재개'}).click()
+  await expect(game).toHaveAttribute('data-phase','flight')
+  await page.screenshot({path:info.outputPath('windward-flight.png'),animations:'disabled'})
+  await game.getByRole('button',{name:'게임 닫기'}).click()
+  await expect(game).not.toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test.describe('Windward mobile checkpoint',()=>{
+  test.use({viewport:{width:393,height:852},hasTouch:true,isMobile:true})
+  test('restores a chapter, exposes touch movement and both active controls',async({page},info)=>{
+    await page.addInitScript(({key})=>{
+      localStorage.setItem(key,JSON.stringify({chapter:1,modules:['hull'],score:1320,signals:16,won:false}))
+    },{key})
+    await page.goto(route)
+    const game=page.locator('.ww')
+    await expect(game.getByText('체크포인트 · 황동 협곡')).toBeVisible()
+    const button=game.getByRole('button',{name:'이어서 비행'})
+    await expect(button).toBeInViewport()
+    await page.screenshot({path:info.outputPath('windward-mobile-title.png'),animations:'disabled'})
+    await button.tap()
+    await expect(game.getByRole('img',{name:'터치 이동 조이스틱'})).toBeVisible()
+    await expect(game.locator('.ww-durability')).toHaveAttribute('aria-label','내구도 7 / 7')
+    await game.getByRole('button',{name:'돌진',exact:true}).tap()
+    await expect(game.getByRole('button',{name:'돌진',exact:true})).toHaveAttribute('data-cooling','true')
+    await game.getByRole('button',{name:'펄스 발사'}).tap()
+    await expect.poll(async()=>Number(await game.locator('[data-energy]').getAttribute('data-energy'))).toBeLessThan(99)
+    const joystick=game.getByRole('img',{name:'터치 이동 조이스틱'})
+    const box=await joystick.boundingBox()
+    const client=await page.context().newCDPSession(page)
+    const x=box.x+box.width/2,y=box.y+box.height/2
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]})
+    await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+21,y:y-13}]})
+    await expect.poll(()=>joystick.locator('.ww-stick-dot').evaluate(e=>e.style.transform)).not.toBe('translate(0px, 0px)')
+    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    await expect.poll(()=>joystick.locator('.ww-stick-dot').evaluate(e=>e.style.transform)).toBe('translate(0px, 0px)')
+    await expect(game.getByRole('button',{name:'펄스 발사'})).toBeInViewport()
+    await page.screenshot({path:info.outputPath('windward-mobile-flight.png'),animations:'disabled'})
+  })
+})
+
+test('a completed checkpoint opens the final log and requires a specific restart action',async({page})=>{
+  await page.addInitScript(({key})=>{
+    localStorage.setItem(key,JSON.stringify({chapter:2,modules:['sail','coil'],score:3360,signals:32,won:true}))
+  },{key})
+  await page.goto(route)
+  const game=page.locator('.ww')
+  await game.getByRole('button',{name:'비행 기록 보기'}).click()
+  await expect(game.getByRole('heading',{name:'세 섬에 다시 빛이 켜졌습니다'})).toBeVisible()
+  await expect(game.getByText('3,360',{exact:true})).toBeVisible()
+  await expect(game.locator('.ww-route [data-status="done"]')).toHaveCount(3)
+  await game.getByRole('button',{name:'새 비행',exact:true}).click()
+  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).won,key)).toBe(true)
+  await game.getByRole('button',{name:'새 비행 시작',exact:true}).click()
+  await expect(game).toHaveAttribute('data-phase','flight')
+  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).won,key)).toBe(false)
+})
