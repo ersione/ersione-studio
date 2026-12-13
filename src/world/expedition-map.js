@@ -191,7 +191,7 @@ export function createMap(host,pins,cursor,{start,doorReturn,onVisit,onStatus,on
     position=id==='steps'?{...courtyard}:id?entry(id):{...spawn};
     if(!id)yaw=-.24;
     else if(id==='steps')yaw=0;
-    else if(id==='house'||id==='railway'||id==='garden')yaw=.04;
+    else if(id==='house'||id==='midnightpost'||id==='starfisher')yaw=.04;
     else yaw=.25;
     const n=id&&nodes.find(n=>n.id===id),d=n?drift(n,reduced?0:t):[0,0,0];
     position.x+=d[0];position.y+=d[1];position.z+=d[2];

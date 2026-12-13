@@ -79,31 +79,64 @@ export function populateExpedition(scene){
         }
         for(let i=-2;i<=2;i++)box(fort,'#c2d8da',i*.44,1.60,1.03,.22,.33,.22);
       }
-      if(n.id==='cloudracer'){
-        const track=group(root,0,.035,-.45);
-        for(let i=0;i<42;i++){
-          const a=i*tau/42,x=3.3*Math.cos(a),z=2.65*Math.sin(a);
-          const tile=box(track,'#566673',x,.01,z,.56,.07,1.07);tile.rotation.y=Math.atan2(-3.3*Math.sin(a),2.65*Math.cos(a))+Math.PI*.5;
-          if(i%3===0)ball(track,i%2?'!#ffd6a3':'!#7affed',x*1.15,.15,z*1.15,.105);
+      if(n.id==='starfisher'){
+        // Hook trainer. Keep its supports west of the walk-in plaza.
+        for(const [x,z,h] of [[-3.32,-1.18,2],[-2.8,-2.83,3],[-.42,-3.58,3.7],[2.36,-2.6,2.8]]){
+          box(root,'#52698a',x,h/2,z,.16,h,.16);
+          drum(root,'#a8aaa9',x,.19,z,.36,.38,.81,8);
+          beam(root,'#d5b28a',[x-.7,h-.8,z],[x,h,z],.07);
+          ring(root,'!#f9cf97',x,h+.26,z,.39,.08);
+          ball(root,'!#fff1bb',x,h+.26,z,.112);
         }
-        for(const x of [-.82,.82])box(root,'#a65a47',x,1.02,-.27,.16,2.03,.16);
-        box(root,'#a65a47',0,2.08,-.27,1.91,.27,.23);
-        for(let i=0;i<8;i++)box(root,i%2?'#202e3e':'#f6ead8',-.70+i*.20,2.11,-.127,.19,.18,.035);
-        ball(root,'#df7851',0,.34,.25,.65,.26,.98);
-        ball(root,'#6cbbce',0,.56,.15,.35,.20,.47);
       }
-      if(n.id==='starsurvival'){
-        const crater=group(root,0,0,-.27);
-        for(let i=0;i<15;i++){
-          const a=i*tau/15;
-          pebble(crater,i%2?'#5c5474':'#78618c',1.68*Math.cos(a),.18,1.42*Math.sin(a),.44,.47,.42).rotation.y=a;
+      if(n.id==='brassmarch'){
+        const tower=group(root,1.36,0,-2.38);
+        box(tower,'#4d6164',0,1.15,0,1.14,2.3,1.12);
+        box(tower,'#bb9360',0,2.29,0,1.31,.19,1.26);
+        drum(tower,'#956647',0,2.68,0,.76,.68,.15,8);
+        ring(tower,'!#ebc276',0,1.77,.589,.42,.067);
+        drum(tower,'#264b50',0,1.77,.601,.36,.045,1,18).rotation.x=Math.PI/2;
+        beam(tower,'#edc97d',[0,1.77,.65],[0,2.06,.65],.028);
+        beam(tower,'#edc97d',[0,1.77,.65],[.19,1.71,.65],.028);
+      }
+      if(n.id==='midnightpost'){
+        const post=group(root,2.18,0,-.35);
+        box(post,'#2e3e65',0,.45,0,.46,.88,.45);
+        box(post,'#da9e62',0,.91,.035,.49,.14,.48);
+        box(post,'!#ffca7c',0,.65,.239,.3,.057,.028);
+        box(post,'#3a4b64',0,.22,.239,.28,.2,.027);
+      }
+      if(n.id==='deeplight'){
+        const dock=group(root,0,0,-.75);
+        drum(dock,'#384e64',0,.12,0,2.52,.24,1,20);
+        drum(dock,'#28898c',0,.257,0,1.68,.018,1,28);
+        ring(dock,'!#81e8d9',0,.276,0,1.57,.04).rotation.x=Math.PI/2;
+        const craft=group(dock,-.56,.49,-.13);
+        ball(craft,'#be925d',0,0,.0,.63,.39,1);
+        ball(craft,'#284c68',0,.18,.22,.34,.26,.41);
+        ring(craft,'!#adf4eb',0,.11,.95,.16,.035);
+        const beacon=group(root,2.35,0,-2.21);
+        drum(beacon,'#41636a',0,1.34,0,.48,2.68,.69,8);
+        drum(beacon,'#dde1c3',0,1.6,0,.48,.27,1,8);
+        drum(beacon,'#4c6d7b',0,2.63,0,.65,.28,1,8);
+        drum(beacon,'!#82eadd',0,2.86,0,.37,.32,1,8);
+        drum(beacon,'#4d7282',0,3.16,0,.64,.32,.16,8);
+      }
+      if(n.id==='thunderband'){
+        const stage=group(root,0,0,-1.65);
+        drum(stage,'#484064',0,.16,0,2.71,.32,1,20);
+        ring(stage,'!#c2b2ff',0,.34,0,2.51,.027).rotation.x=Math.PI/2;
+        for(const x of [-1.94,1.94]){
+          box(stage,'#655988',x,1.32,-.71,.22,2.62,.23);
+          drum(stage,'#a76379',x*.69,.64,.10,.57,.65,1,12);
+          drum(stage,'#f0c79c',x*.69,1,.10,.62,.11,1,12);
         }
-        drum(crater,'#504666',0,.03,0,1.42,.09,1,14);
-        for(const [x,z,h] of [[0,0,1.86],[-.39,.35,1.14],[.62,-.20,.94]]){
-          const m=pebble(crater,'!#c595ff',x,h*.44,z,.38,h*.56,.33);m.rotation.z=x*.51;
-          pebble(crater,'#8760c0',x+.14,h*.38,z+.18,.27,h*.42,.25).rotation.z=-.23;
+        beam(stage,'#8b75a9',[-2,2.62,-.74],[2,2.62,-.74],.13);
+        for(let j=-2;j<=2;j++) {
+          const lamp=group(stage,j*.63,2.57,-.67);
+          drum(lamp,'#52466b',0,-.13,0,.15,.26,1,8);
+          ball(lamp,j%2?'!#ffcfa5':'!#b7c4fa',0,-.23,.058,.10);
         }
-        for(const s of [-1,1]){const q=group(root,s*2.5,0,-1.95);drum(q,'#d5a4a5',0,.57,0,.75,1.19,0,4);box(q,'#3d3454',0,.18,.49,.37,.35,.09);}
       }
       // A paved pedestrian lane tapers into a plaza, leaving the landscape edge open.
       for(let j=0;j<28;j++){

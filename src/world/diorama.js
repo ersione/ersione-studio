@@ -42,7 +42,7 @@ export function makeDiorama(scene,hidePlayer=false,{expedition=false}={}){
     drum(q,'#479752',0,.13,0,.034,.25);
   }
   function base(p,{r,id}){
-    const grass=id==='garden'?'#7bd0a2':id==='windward'?'#d5cf6c':'#9ccf67';
+    const grass=id==='starfisher'?'#7bd0a2':id==='windward'?'#d5cf6c':'#9ccf67';
     drum(p,grass,0,-.14,0,r,.28,.995,28);
     drum(p,'#69ac59',0,-.39,0,r*.96,.25,1.045,28);
     drum(p,'#e6aa68',0,-.65,0,r*.91,.33,1.075,22);
@@ -261,7 +261,7 @@ export function makeDiorama(scene,hidePlayer=false,{expedition=false}={}){
     pine(p,.25,-2.26,.9);pine(p,1.4,-2,.71);
     flagpole(p,2.35,-.5,2.4,red);
   }
-  function garden(p){
+  function starfisher(p){
     const q=group(p,.12,0,-.67);
     drum(q,'#35889c',0,.16,0,2.06,.36,1,20);
     drum(q,'#7aeddf',0,.38,0,1.9,.09,1,20);
@@ -295,7 +295,7 @@ export function makeDiorama(scene,hidePlayer=false,{expedition=false}={}){
       ball(fall,'!#c9fafa',x,.09,3.69,.147);
     }
   }
-  function railway(p){
+  function midnightpost(p){
     // A brass-trimmed electric shuttle waits at the island platform.
     const train=group(p,0,0,.04);train.rotation.y=-.27;
     box(train,wood,0,.071,-.91,4.56,.14,1.11);
@@ -334,7 +334,7 @@ export function makeDiorama(scene,hidePlayer=false,{expedition=false}={}){
     const landmarks=[];
     for(const n of nodes.slice(0,stops.length)){
       const root=group(scene,n.x,n.y+(n.i===0?terraceTop:0),n.z);
-      ({house,market,windward:airfield,garden,starbound:journal,railway})[n.id](root);
+      ({house,market,windward:airfield,starfisher,brassmarch:journal,midnightpost})[n.id](root);
       build(root);landmarks.push(root);
     }
     const windowGeo=new T.PlaneGeometry(1,1),windowMat=new T.MeshBasicMaterial({color:'#ffd58a',toneMapped:false});
@@ -356,7 +356,7 @@ export function makeDiorama(scene,hidePlayer=false,{expedition=false}={}){
     const raised=stop.id==='house';
     const p=group(land,stop.x,raised?terraceTop:0,stop.z);
     if(!raised)base(p,stop);
-    ({house,market,windward:airfield,garden,starbound:journal,railway})[stop.id](p);
+    ({house,market,windward:airfield,starfisher,brassmarch:journal,midnightpost})[stop.id](p);
   }
   routes.forEach(bridge);
   build(land);

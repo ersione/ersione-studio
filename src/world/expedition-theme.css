@@ -65,8 +65,8 @@
 }
 .islands .archipelago .view-note{bottom:179px}
 .travel-ticket.skydefense::before{background-image:url('/sky-defense.svg')}
-.travel-ticket.cloudracer::before{background-image:url('/cloud-rally.svg')}
-.travel-ticket.starsurvival::before{background-image:url('/meteor-night.svg')}
+.travel-ticket.deeplight::before{background-image:url('/campaigns/deeplight.svg')}
+.travel-ticket.thunderband::before{background-image:url('/campaigns/thunderband.svg')}
 @media(max-width:650px){
   .islands .sky-clock{grid-template-columns:auto minmax(45px,1fr) auto;gap:var(--space-2);min-height:54px}
   .clock-summary svg{display:none}

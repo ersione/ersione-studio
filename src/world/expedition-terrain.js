@@ -11,7 +11,7 @@ export const nodes=[...stops,...expansion].map((s,i)=>{
   });
   return {...s,x,y,z,r,g,outline,i};
 });
-const [house,market,field,garden,observatory,station]=nodes;
+const house=nodes[0],observatory=nodes[4],station=nodes[5];
 export const entry=(id)=>{const [x,y,z]=(nodes.find(n=>n.id===id)||house).g;return {x,y,z};};
 export const courtyard={x:approach.x-workshopIsland.x,z:approach.z-workshopIsland.z+house.z,y:0};
 export const spawn={x:-5.4,y:station.y,z:18.8};
@@ -22,14 +22,14 @@ export const spans=[
   {a:[-10.05,-1.2,16.35], b:[-19.79,.5,9.2],w:1.62,kind:'bridge'},
 ];
 export const transit=[
-  {id:'rally',kind:'jump',name:'랠리 협곡행 점프대',a:[-10.05,-1.2,18.45],b:[-14.28,-4,24.05],duration:1.52},
-  {id:'return-rally',kind:'jump',name:'기차역행 점프대',a:[-14.28,-4,24.05],b:[-10.05,-1.2,18.45],duration:1.52},
-  {id:'meteor',kind:'portal',name:'운석 분지 차원문',a:[17.15,-1.4,-5.75],b:[19.1,4,-17.4],duration:1.05},
-  {id:'return-meteor',kind:'portal',name:'정원행 차원문',a:[19.1,4,-17.4],b:[17.15,-1.4,-5.75],duration:1.05},
+  {id:'dive',kind:'jump',name:'심해 등대행 점프대',a:[-10.05,-1.2,18.45],b:[-14.28,-4,24.05],duration:1.52},
+  {id:'return-dive',kind:'jump',name:'자정 기차역행 점프대',a:[-14.28,-4,24.05],b:[-10.05,-1.2,18.45],duration:1.52},
+  {id:'stage',kind:'portal',name:'폭풍 극장 차원문',a:[17.15,-1.4,-5.75],b:[19.1,4,-17.4],duration:1.05},
+  {id:'return-stage',kind:'portal',name:'별고리 절벽행 차원문',a:[19.1,4,-17.4],b:[17.15,-1.4,-5.75],duration:1.05},
   {id:'wind',kind:'jump',name:'바람 점프대',a:[3.16,0,3.92],b:[10.46,-1.4,1.35],duration:1.7},
   {id:'return-wind',kind:'jump',name:'작업실행 점프대',a:[10.46,-1.4,1.35],b:[3.16,0,3.92],duration:1.7},
-  {id:'star',kind:'portal',name:'천문대 차원문',a:[17.25,-1.4,2.17],b:[28.44,7,14.25],duration:1.05},
-  {id:'return-star',kind:'portal',name:'정원행 차원문',a:[28.44,7,14.25],b:[17.25,-1.4,2.17],duration:1.05},
+  {id:'star',kind:'portal',name:'황동 시계탑 차원문',a:[17.25,-1.4,2.17],b:[28.44,7,14.25],duration:1.05},
+  {id:'return-star',kind:'portal',name:'별고리 절벽행 차원문',a:[28.44,7,14.25],b:[17.25,-1.4,2.17],duration:1.05},
 ];
 // Elevated rail along the north-west side, independent of the footbridge.
 export const railRoute={a:[-22.7,1.0,4.85],b:[-7.5,.95,13.45]};

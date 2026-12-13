@@ -25,7 +25,7 @@ test('all physical bridges and both flights of stairs are connected',()=>{
   assert.ok(canReach(courtyard,entry('house')));
   assert.ok(canReach(courtyard,entry('market')));
   assert.ok(canReach(spawn,entry('windward')));
-  assert.ok(!canReach(courtyard,entry('garden')));
+  assert.ok(!canReach(courtyard,entry('starfisher')));
 });
 test('player glides past the market wall instead of stopping',()=>{
   const p={x:-15.70,y:2.4,z:-8.25};
@@ -55,7 +55,7 @@ test('rising and setting sun travel across the sky in opposite directions',()=>{
   assert.equal(sunAt(0).day,0);
 });
 
-test('the railway route is separate from footbridges, including its track width',()=>{
+test('the scenic rail route is separate from footbridges, including its track width',()=>{
   const {a,b}=railRoute, dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);
   for(let i=0;i<=160;i++)for(const w of [-.58,0,.58]){
     const x=a[0]+dx*i/160-dz/len*w,z=a[2]+dz*i/160+dx/len*w;
@@ -83,11 +83,11 @@ test('dusk lighting is continuous and the moon casts the dominant midnight light
 });
 
 test('all three new destinations have safe entrances and a route from the islands',()=>{
-  for(const [id,start] of [['skydefense',entry('market')],['cloudracer',entry('cloudracer')],['starsurvival',entry('starsurvival')]]){
+  for(const [id,start] of [['skydefense',entry('market')],['deeplight',entry('deeplight')],['thunderband',entry('thunderband')]]){
     const gate=entry(id);
     assert.equal(surface(gate.x,gate.z),gate.y);
     if(id==='skydefense'){assert.ok(canReach(start,gate));continue;}
-    const trip=transit.find(t=>t.id===({cloudracer:'return-rally',starsurvival:'return-meteor'})[id]);
+    const trip=transit.find(t=>t.id===({deeplight:'return-dive',thunderband:'return-stage'})[id]);
     const [x,y,z]=transitPos(trip,'a',0);
     assert.equal(surface(x,z),y);
     assert.ok(canReach(gate,{x,z}));

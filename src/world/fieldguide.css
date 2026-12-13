@@ -34,7 +34,7 @@
 .islands .stamp-pill span{color:var(--hud-muted)}
 .islands .sky-pin{min-height:32px;font-size:12px;padding-inline:10px;box-shadow:0 2px 2px #11292219,0 6px 14px #142a2e21}
 .islands .sky-pin:before{height:8px;width:8px;left:calc(50% - 4px);bottom:-4px}
-.islands .sky-ready .sky-pin:is([data-stop=house],[data-stop=starbound],[data-stop=railway],[data-stop=windward]):before{top:-4px}
+.islands .sky-ready .sky-pin:is([data-stop=house],[data-stop=brassmarch],[data-stop=midnightpost],[data-stop=windward]):before{top:-4px}
 .islands .sky-pin svg{height:14px;width:14px}
 .islands .sky-map:has(.sky-engine[data-closeup]) .sky-pin{opacity:.04}
 .islands .sky-map:has(.sky-engine[data-closeup]) .sky-pin:is(:focus-visible,:hover){opacity:1}

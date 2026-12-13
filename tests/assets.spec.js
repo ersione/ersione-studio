@@ -1,23 +1,8 @@
 import {test,expect} from '@playwright/test';
 import {mkdir,writeFile} from 'node:fs/promises';
 
-async function saveArt(locator,out,vector=false){
-  const b64=await locator.evaluate(async (el,vector)=>{
-    let canvas=el;
-    if(vector){
-      canvas=document.createElement('canvas');
-      canvas.width=1000;canvas.height=558;
-      const frame=el.cloneNode(true);
-      frame.setAttribute('width',String(canvas.width));
-      frame.setAttribute('height',String(canvas.height));
-      frame.setAttribute('preserveAspectRatio','xMidYMid slice');
-      const image=new Image();
-      image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(frame));
-      await image.decode();
-      canvas.getContext('2d').drawImage(image,0,0,1000,558);
-    }
-    return canvas.toDataURL('image/webp',.93).split(',')[1];
-  },vector);
+async function saveArt(locator,out){
+  const b64=await locator.evaluate(canvas=>canvas.toDataURL('image/webp',.93).split(',')[1]);
   const bytes=Buffer.from(b64,'base64');
   expect(bytes.length).toBeGreaterThan(5000);
   await writeFile('public/'+out+'.webp',bytes);
@@ -43,7 +28,7 @@ async function captureWorld(page,width){
   await page.goto('/?capture=sky');
   await expect(page.locator('.sky-map')).toHaveClass(/sky-ready/);
   await expect(page.locator('.sky-map')).not.toHaveClass(/sky-flat/);
-  await page.addStyleTag({content:`.sky-map{width:${width}px;height:940px}`});
+  await page.addStyleTag({content:`.islands .sky-map{width:${width}px!important;height:940px!important;min-height:940px!important;}`});
   const world=page.locator('.sky-engine canvas');
   await expect(world).toHaveAttribute('width',String(width));
   await page.waitForTimeout(400);
@@ -61,19 +46,24 @@ async function generatePreviews(page){
     await page.locator('.room canvas').screenshot({path:'public/'+file+'.png'});
   }
   await page.setViewportSize({width:1280,height:720});
-  await page.goto('/?game=railway');
-  await expect(page.locator('.rail-cover svg')).toBeVisible();
-  await saveArt(page.locator('.rail-cover svg'),'railway',true);
   await page.goto('/?game=windward');
   await expect(page.locator('.ww canvas')).toBeVisible();
   await page.waitForTimeout(600);
   await saveArt(page.locator('.ww canvas'),'flight');
-  await page.goto('/?game=garden');
-  await expect(page.locator('.sg-map-art')).toBeVisible();
-  await saveArt(page.locator('.sg-map-art'),'bloom',true);
   await page.setViewportSize({width:1200,height:630});
   await page.goto('/scripts/og-card.html');
   await page.locator('img').evaluate(img=>img.decode());
   await page.evaluate(()=>document.fonts.ready);
   await page.screenshot({path:'public/og-image.png'});
 }
+
+test('refresh the day, dusk and night fallback map plates',async({page})=>{
+  test.skip(process.env.UPDATE_CAMPAIGN_MAP!=='1','Explicit asset update only');
+  const canvas=await captureWorld(page,1460);
+  const slider=page.getByRole('slider',{name:'시간 이동'});
+  for(const [hour,name] of [[14.25,'day'],[17.75,'dusk'],[23.5,'night']]){
+    await slider.fill(String(hour));
+    await expect(canvas).toHaveAttribute('data-rendered-hour',hour.toFixed(2));
+    await saveArt(canvas,'sky-expedition-'+name);
+  }
+});
