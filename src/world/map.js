@@ -1,13 +1,14 @@
 import {paintCourier} from '../courier.js';
 import * as T from 'three';
 import {makeDiorama} from './diorama.js';
+import {groundHeight,approach,terraceTop,porch} from './terrace-terrain.js';
 import {atStop,landing,stops,walk} from './chart.js';
 
 const width=29.2, height=18.8;
 const clamp=(value,lo,hi)=>Math.min(hi,Math.max(lo,value));
 const arrows=['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d'];
 
-export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
+export function createMap(host,pins,cursor,{start,doorReturn,onVisit,onStatus,onFallback}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const capture=new URLSearchParams(location.search).get('capture')==='sky';
   const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,110);
@@ -20,13 +21,15 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
   sun.shadow.normalBias=.035;
   sun.shadow.bias=-.0003;
   scene.add(sky,sun);
-  let renderer,model,ctx,image,night=false;
+  let renderer,model,ctx,image,dayPlate,nightPlate,night=false;
   let canvas=document.createElement('canvas');
   canvas.tabIndex=0;
   canvas.setAttribute('aria-label','구름섬 지도. 방향키나 WASD로 다리를 건너고 E로 들어가세요. 섬을 눌러도 바로 갈 수 있어요.');
   host.appendChild(canvas);
   let dirty=true,paused=false,visible=true,stamp='',angle=0,zoom=1,fit=1,w=1,h=1,frame=0;
-  let position=landing(start),padX=0,padZ=0,step=0,facing=1;
+  let mode=doorReturn?'walk':'view',cameraTween=null,cur={x:0,z:.39,y:.64,angle:0,zoom:1},detail=null;
+  const houseGate=landing('house');
+  let position=landing(start),heightAtPlayer=groundHeight(position.x,position.z),padX=0,padZ=0,step=0,facing=1;
   const keys=new Set(),touches=new Map(),ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0);
   const marker=new T.Vector3(),focus=new T.Vector3();
   const listeners=new AbortController();
@@ -36,14 +39,17 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
     const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:capture});
     if(!gl){
       ctx=canvas.getContext('2d');
-      image=new Image();
-      image.onload=()=>{dirty=true;};
-      image.src=import.meta.env.BASE_URL+'sky-base.webp';
+      dayPlate=new Image();nightPlate=new Image();
+      dayPlate.onload=nightPlate.onload=()=>{dirty=true;};
+      dayPlate.src=import.meta.env.BASE_URL+'sky-terrace-day.webp';
+      nightPlate.src=import.meta.env.BASE_URL+'sky-terrace-night.webp';
+      image=dayPlate;
       onFallback();
       return;
     }
     renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true,preserveDrawingBuffer:capture});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.65));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,host.clientWidth<650?1.25:1.55));
+    renderer.toneMapping=T.NeutralToneMapping;renderer.toneMappingExposure=1.0;
     renderer.shadowMap.enabled=true;
     renderer.shadowMap.type=T.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate=false;
@@ -68,8 +74,8 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
   function cameraPose(){
     host.toggleAttribute('data-closeup',zoom>1.05||Math.abs(angle)>.24);
     const ratio=fit*zoom;
-    const follow=clamp((zoom-1)*1.53,0,1);
-    focus.set(position.x*follow,.64+.28*follow,.39+(position.z-.39)*follow);
+    const follow=mode==='walk'?clamp((zoom-1)*1.06,0,1):0;
+    focus.set(cur.x+(position.x-cur.x)*follow,cur.y+heightAtPlayer*follow,cur.z+(position.z-cur.z)*follow);
     camera.left=-w/ratio/2;camera.right=-camera.left;
     camera.top=h/ratio/2;camera.bottom=-camera.top;
     camera.position.set(32*Math.sin(angle),23.2,32*Math.cos(angle)).add(focus);
@@ -94,20 +100,21 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
         else if(id==='railway')project(el,x,0,z+2.54);
         else project(el,x,height,z-.71);
       });
-      project(cursor,position.x,2.24,position.z);
+      project(cursor,position.x,heightAtPlayer+2.24,position.z);
       if(ctx){
         // Base is an exact orthographic plate from the same model and camera.
         ctx.clearRect(0,0,w,h);
+        image=night&&nightPlate.complete&&nightPlate.naturalWidth?nightPlate:dayPlate;
         if(image.complete&&image.naturalWidth){
           const ratio=fit*zoom;
           marker.set(0,.64,.39).project(camera);
           ctx.drawImage(image,(marker.x+1)*w/2-width*ratio/2,(1-marker.y)*h/2-height*ratio/2,width*ratio,height*ratio);
         }
-        marker.set(position.x,0,position.z).project(camera);
+        marker.set(position.x,heightAtPlayer,position.z).project(camera);
         const x=(marker.x+1)*w/2,y=(1-marker.y)*h/2;
         paintCourier(ctx,x,y,Math.max(26,fit*zoom*1.72),Math.sin(step),facing);
       }
-      const status={stop:atStop(position)?.id,x:+position.x.toFixed(2),z:+position.z.toFixed(2)};
+      const status={stop:atStop(position)?.id,y:+heightAtPlayer.toFixed(2),x:+position.x.toFixed(2),z:+position.z.toFixed(2)};
       const key=JSON.stringify(status);
       if(stamp!==key){stamp=key;onStatus(status);}
       dirty=false;
@@ -115,15 +122,31 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
     if(renderer)renderer.render(scene,camera);
   }
 
+  function unitView(target){
+    const from={...cur,angle,zoom};
+    if(reduced){cur=target;angle=target.angle;zoom=target.zoom;dirty=true;return;}
+    cameraTween={from,to:target,started:performance.now()};dirty=true;
+  }
+  function look(id){
+    const s=stops.find(s=>s.id===id);if(!s)return;
+    mode='view';detail=id;
+    const chosen=id==='house'?{x:-2.04,y:1.97,z:3.14,angle:.18}:{x:s.x,y:s.height*.29,z:s.z,angle:.15};
+    unitView({...chosen,angle:renderer?chosen.angle:0,zoom:w<640?2.40:1.98});
+  }
+  function reset(){detail=null;unitView({x:0,z:.39,y:.64,angle:0,zoom:1});}
+  function setMode(value){mode=value;stop();if(value==='walk')unitView({x:position.x,z:position.z,y:1.05,angle,zoom:w<640?2.65:1.55});}
+  function startBridge(){
+    position={...approach};heightAtPlayer=0;detail=null;angle=0;setMode('walk');
+  }
   function visit(id){
     if(paused||!id)return;
-    position=landing(id);dirty=true;
-    if(model){model.player.position.set(position.x,0,position.z);model.player.rotation.y=.32;}
+    position=landing(id);heightAtPlayer=groundHeight(position.x,position.z);dirty=true;
+    if(model){model.player.position.set(position.x,heightAtPlayer,position.z);model.player.rotation.y=.32;}
     draw();
     onVisit(id);
   }
   function setZoom(factor){
-    zoom=clamp(zoom*factor,1,2.65);
+    cameraTween=null;zoom=clamp(zoom*factor,1,3.5);
     dirty=true;
   }
   function stop(){
@@ -135,36 +158,52 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
     if(paused||!visible||document.hidden){last=now;return;}
     const dt=Math.min(.075,(now-last)*.001);
     t+=dt;last=now;
+    if(cameraTween){
+      const {from,to,started}=cameraTween,k=clamp((now-started)/640,0,1),e=k*k*(3-2*k);
+      cur={...to};for(const p of Object.keys(to))cur[p]=T.MathUtils.lerp(from[p],to[p],e);
+      angle=cur.angle;zoom=cur.zoom;dirty=true;
+      if(k>=1)cameraTween=null;
+    }
     const dx=padX+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
     const dz=padZ+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
     const speed=dt*4.6/(Math.hypot(dx,dz)||1);
     let moving=false,heading=null;
     if(dx||dz){
+      if(mode!=='walk'){mode='walk';host.dispatchEvent(new Event('sky-walking'));}
       const x=(dx*Math.cos(angle)+dz*Math.sin(angle))*speed;
       const z=(dz*Math.cos(angle)-dx*Math.sin(angle))*speed;
       const next=walk(position,x,z);
       moving=next.x!==position.x||next.z!==position.z;
       if(moving){
+        if(mode==='walk'&&!cameraTween){cur.x=next.x;cur.z=next.z;}
         heading=Math.atan2(x,z);
         if(x)facing=Math.sign(x);
         if(!reduced)step+=dt*11;
       }
       position=next;dirty=true;
     }
+    const floor=groundHeight(position.x,position.z);
+    const nextHeight=reduced?floor:T.MathUtils.lerp(heightAtPlayer,floor,Math.min(1,dt*20));
+    if(Math.abs(nextHeight-heightAtPlayer)>.001){heightAtPlayer=nextHeight;dirty=true;}
     if(!moving&&step){step=0;dirty=true;}
     if(!dirty&&(reduced||!renderer||now-lastDraw<50))return;
     if(model){
-      model.player.position.set(position.x,0,position.z);
+      model.player.position.set(position.x,heightAtPlayer,position.z);
       model.pose(t,Math.min(.1,(now-lastDraw)*.001),moving,heading,reduced||capture);
       model.tick(reduced||capture?0:t);
     }
     draw();lastDraw=now;
   }
+  const floorAtPorch=()=>groundHeight(position.x,position.z)>=terraceTop-.15&&Math.hypot(position.x-houseGate.x,position.z-houseGate.z)<1.28;
   listen(window,'keydown',e=>{
     if(paused||!visible||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
     const k=e.key.toLowerCase();
     if(arrows.includes(k)){e.preventDefault();keys.add(k);}
-    if(k==='e'&&!e.repeat)visit(atStop(position)?.id);
+    if(k==='e'&&!e.repeat){
+      const here=atStop(position)?.id;
+      if(mode==='view'&&detail)visit(detail);
+      else if(here!=='house'||floorAtPorch())visit(here);
+    }
   });
   listen(window,'keyup',e=>keys.delete(e.key.toLowerCase()));
   listen(window,'blur',stop);
@@ -200,7 +239,7 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
     touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(span>0)setZoom(distance()/span);
     else if(renderer){
-      angle=clamp(angle-(e.clientX-old.x)*.005,-.48,.48);
+      cameraTween=null;angle=clamp(angle-(e.clientX-old.x)*.005,-.67,.67);
       dirty=true;
     }
   });
@@ -210,20 +249,25 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
   });
   listen(canvas,'pointercancel',stop);
   listen(canvas,'wheel',e=>{
-    if(paused||!e.ctrlKey&&!e.metaKey)return;
+    if(paused || (e.ctrlKey||e.metaKey))return;
     e.preventDefault();setZoom(Math.exp(clamp(-e.deltaY*.008,-.48,.48)));
   },{passive:false});
   const observer=new ResizeObserver(resize);observer.observe(host);
   const inView=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible)stop();});
   inView.observe(host);
-  resize();tick(last);
-  return {visit,setZoom,
+  resize();
+  if(doorReturn){cur={x:porch.x,z:porch.z,y:1.39,angle:renderer?.18:0,zoom:w<640?2.30:1.88};angle=cur.angle;zoom=cur.zoom;}
+  tick(last);
+  return {visit,setZoom,look,setMode,startBridge,
     setDirection(x,z){padX=x;padZ=z;},
-    reset(){zoom=1;angle=0;dirty=true;},
+    reset,
     setNight(value){
       night=value;canvas.dataset.lighting=night?'night':'day';
       sky.color.set(night?'#aecaff':'#fff3ed');sky.intensity=night?1.2:2.08;
-      sun.color.set(night?'#97baff':'#ffe5bf');sun.intensity=night?1.27:1.94;
+      sun.color.set(night?'#94b5ef':'#ffe6c7');sun.intensity=night?1.08:2.06;
+      sun.position.set(night?12:-11,night?16:21,night?-10:10);
+      model?.setNight(night);
+      if(renderer)renderer.shadowMap.needsUpdate=true;
       dirty=true;
     },
     setPaused(value){paused=value;if(paused)stop();else dirty=true;},

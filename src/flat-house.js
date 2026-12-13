@@ -1,12 +1,12 @@
 import {PerspectiveCamera,Vector3} from 'three';
 import {paintCourier} from './courier';
-import {rooms,roomAt,movePlayer,frontDoor,placeExitTag} from './house-world';
+import {rooms,roomAt,movePlayer,frontDoor,placeExitTag,entrySpawn} from './house-world';
 
 // CPU-only companion for browsers without WebGL2. The same floor plan and
 // collision rules drive a moving character over the rendered house backdrop.
 export function createFlatHouse(host,projects,onSelect,onHover,onStatus,exitTag){
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.tabIndex=0;canvas.setAttribute('aria-label','가벼운 집 둘러보기. 방향키 또는 WASD로 이동, E로 가까운 사물 열기.');host.appendChild(canvas);
-  const image=new Image();image.src=import.meta.env.BASE_URL+'house-base.png';let dirty=true,paused=false,night=false,position={x:.5,z:1.7},keys=new Set(),pad={x:0,z:0},nearby=null,lastStatus='',scale=1,center=null,w=1,h=1;
+  const image=new Image();image.src=import.meta.env.BASE_URL+'house-base.png';let dirty=true,paused=false,night=false,position={...entrySpawn},keys=new Set(),pad={x:0,z:0},nearby=null,lastStatus='',scale=1,center=null,w=1,h=1;
   image.onload=()=>{dirty=true;};
   const camera=new PerspectiveCamera(36,1080/680,.1,100);camera.position.set(13,14,17);camera.lookAt(0,.4,0);camera.updateMatrixWorld();
   const points=projects.map(p=>({id:p.id,x:p.position[0],y:p.position[1]+(p.kind==='monitor'?.4:0),z:p.position[2]}));points.push(frontDoor,{id:'game',x:1.85,y:1.14,z:3.46});

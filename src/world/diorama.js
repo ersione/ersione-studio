@@ -2,16 +2,20 @@ import {createCourier} from '../courier.js';
 import * as T from 'three';
 import {routes,stops} from './chart.js';
 import {workshop} from './workshop.js';
+import {makeTerrace} from './terrace-model.js';
+import {nodes,drift} from './expedition-terrain.js';
+import {terraceTop} from './terrace-terrain.js';
 
 const TAU=Math.PI*2;
 const milk='#fff3d7', wood='#ab6543', timber='#693f3a', gold='#ffc158', brass='#dda34f',
   navy='#2a425b', tile='#218292', red='#e85842', lamp='!#ffe796', glass='#59bec9';
 const polar=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
 
-export function makeDiorama(scene,hidePlayer=false){
+export function makeDiorama(scene,hidePlayer=false,{expedition=false}={}){
   const kit=workshop(scene);
   const {group,box,ball,pebble,beam,drum,ring,random,build}=kit;
   const land=new T.Group();
+  const windows=[];
   function tree(p,x,z,s=1,blossom=false){
     const q=group(p,x,0,z); q.scale.setScalar(s);
     drum(q,timber,0,.72,0,.14,1.48,.55,6);
@@ -63,6 +67,12 @@ export function makeDiorama(scene,hidePlayer=false){
       pebble(p,i%2?'#805970':'#946873',u,-1.94,v,.85,.7+random(),.84);
     }
     drum(p,'#efd39b',0,.004,0,r*.53,.02,1,18);
+    for(let i=0;i<18;i++){
+      const [x,z]=polar(i*2.4,r*(.59+.25*random()));
+      if(Math.hypot(x,z)<r*.62)continue;
+      const color=['#759d5f','#b8cb78','#92ad6a'][i%3];
+      pebble(p,color,x,.018,z,.13+random()*.22,.045,.08+random()*.14).rotation.y=i;
+    }
   }
   function bridge({a,b,dx,dz,len}){
     const q=group(land,a.x,0,a.z);q.rotation.y=Math.atan2(dx,dz);
@@ -92,7 +102,9 @@ export function makeDiorama(scene,hidePlayer=false){
   }
   function windowPane(p,x,y,z,w,h){
     box(p,timber,x,y,z,w+.18,h+.19,.1);
-    box(p,lamp,x,y,z+.06,w,h,.04);
+    box(p,glass,x,y,z+.06,w,h,.04);
+    p.updateWorldMatrix(true,false);
+    windows.push({matrix:p.matrixWorld.clone().multiply(new T.Matrix4().makeTranslation(x,y,z+.082)),w,h});
     box(p,milk,x,y,z+.09,w,.06,.05);box(p,milk,x,y,z+.09,.054,h,.05);
     box(p,wood,x,y-h/2-.07,z+.13,w+.32,.105,.3);
   }
@@ -138,6 +150,21 @@ export function makeDiorama(scene,hidePlayer=false){
     ball(q,gold,.26,1.2,1.51,.07);
     ring(q,milk,0,1.7,1.51,.2,.05);
     awning(q,0,2.35,1.68,1.42,'#fa7147');
+    // A recognisable threshold: dressed timber, porch boards, carved door panels and trail lights.
+    for(let k=0;k<8;k++){
+      box(q,k%2?'#cda478':'#bf8c61',0,.077,1.91+k*.081,1.24,.145,.076);
+      for(const x of [-.5,.5])ball(q,brass,x,.152,1.91+k*.081,.019);
+    }
+    for(const x of [-.78,.78]){
+      box(q,timber,x,1.28,1.72,.122,2.4,.13);
+      beam(q,wood,[x,2.13,1.72],[x*.62,2.43,1.58],.11);
+      box(q,'#775335',x,.14,1.73,.18,.27,.17);
+      drum(q,'#b76f50',x*1.58,.225,2.06,.192,.37,1.12,10);
+      flower(q,x*1.58,2.06,'#f0b89e',.8,.40);
+    }
+    for(let j=0;j<4;j++)box(q,'#257275',0,.63+j*.18,1.505,.63,.13,.022);
+    ring(q,brass,0,1.69,1.563,.19,.028);
+    box(q,timber,0,2.265,1.42,1.3,.16,.18);
     ball(q,navy,0,3.27,1.39,.52,.52,.09);
     ring(q,gold,0,3.27,1.48,.48,.055);
     for(let i=0;i<8;i++){
@@ -148,20 +175,20 @@ export function makeDiorama(scene,hidePlayer=false){
     beam(q,milk,[0,3.27,1.52],[-.1,3.56,1.52],.046);
     box(q,'#b05446',1.29,3.86,-.8,.55,1.34,.57);
     for(let i=0;i<3;i++)box(q,i===2?timber:'#e39a69',1.29,3.9+.32*i,-.8,.66,.085,.68);
-    tree(p,-2.85,.53,1.15,true);pine(p,-2.1,-2.65,1.35);pine(p,-1.3,-3.08,.9);
-    tree(p,2.22,-1.94,.87);
+    tree(p,-2.67,.40,.82,true);pine(p,-2.10,-2.19,1.39);pine(p,-1.37,-2.63,1.04);
+    tree(p,1.62,-1.83,1.09);
     // An outdoor drafting table, lantern and a scarlet mailbox.
-    box(p,wood,2.22,.92,-.65,1.4,.1,.74);
-    for(const x of [1.66,2.78])box(p,timber,x,.45,-.65,.11,.89,.58);
-    box(p,milk,2.2,1,-.51,.57,.035,.45).rotation.y=.2;
-    box(p,navy,2,1.31,-.88,.85,.53,.08);
-    box(p,glass,2,1.31,-.83,.73,.43,.02);
-    drum(p,brass,2.76,1.22,-.62,.067,.55);
-    drum(p,gold,2.76,1.5,-.62,.2,.24,.36);
-    box(p,timber,-1.52,.47,2.86,.15,.94,.14);
-    box(p,red,-1.52,1.06,2.86,.58,.51,.38);
-    box(p,milk,-1.52,1.1,3.06,.43,.078,.037);
-    flagpole(p,3.16,1.18,1.94,'#f15742');
+    box(p,wood,1.48,.92,-.65,1.4,.1,.74);
+    for(const x of [.92,2.04])box(p,timber,x,.45,-.65,.11,.89,.58);
+    box(p,milk,1.46,1,-.51,.57,.035,.45).rotation.y=.2;
+    box(p,navy,1.26,1.31,-.88,.85,.53,.08);
+    box(p,glass,1.26,1.31,-.83,.73,.43,.02);
+    drum(p,brass,2.02,1.22,-.62,.067,.55);
+    drum(p,gold,2.02,1.5,-.62,.2,.24,.36);
+    box(p,timber,-1.57,.47,1.23,.15,.94,.14);
+    box(p,red,-1.57,1.06,1.23,.58,.51,.38);
+    box(p,milk,-1.57,1.1,1.43,.43,.078,.037);
+    flagpole(p,1.77,.58,1.55,'#f15742');
   }
   function market(p){
     for(const [i,c] of ['#20a381','#527cca','#ab70cb'].entries()){
@@ -261,7 +288,7 @@ export function makeDiorama(scene,hidePlayer=false){
     }
     const fall=group(p,0,0,0);fall.rotation.y=.36;
     box(fall,glass,0,.03,2,.93,.08,3.5);
-    for(let k=0;k<6;k++){
+    for(let k=0;k<(expedition?0:6);k++){
       const h=3.3+.76*Math.cos(k*2);
       const x=(k-2.5)*.17;
       box(fall,['#8ce8ed','#4bb9db','#47a6c9'][k%3],x,-h/2,3.72,.18,h+.11,.18);
@@ -282,26 +309,8 @@ export function makeDiorama(scene,hidePlayer=false){
     drum(train,milk,0,2.43,.364,.362,.055,1,24).rotation.x=Math.PI/2;
     beam(train,navy,[0,2.43,.409],[0,2.69,.409],.042);
     beam(train,navy,[0,2.43,.409],[.187,2.333,.409],.043);
-    for(let i=-6;i<=6;i++)box(train,timber,i*.394,.071,.72,.189,.102,1.21);
-    for(const z of [.248,1.19])box(train,navy,0,.14,z,5.18,.09,.071);
-    for(const x of [-1.32,1.32]){
-      drum(train,navy,x,.362,.72,.295,1.04,1,16).rotation.x=Math.PI/2;
-      drum(train,gold,x,.362,1.251,.124,.06).rotation.x=Math.PI/2;
-    }
-    box(train,'#ce4a38',0,.945,.72,3.91,1.07,1.25);
-    box(train,milk,0,1.298,.72,3.91,.556,1.261);
-    box(train,navy,0,1.627,.72,4.09,.162,1.378);
-    box(train,gold,0,.897,.72,3.92,.065,1.263);
-    for(let j=-2;j<=2;j++){
-      const x=j*.726;
-      box(train,navy,x,1.271,.72,.608,.452,1.282);
-      box(train,glass,x-.016,1.292,.72,.53,.377,1.29);
-      box(train,milk,x-.115,1.294,1.374,.039,.348,.028).rotation.z=-.38;
-    }
-    for(const s of [-1,1]){
-      box(train,navy,s*1.951,1.304,.72,.047,.45,.84);
-      for(const z of [.31,1.11])ball(train,lamp,s*1.958,.727,z,.093);
-    }
+    for(let i=-7;i<=7;i++)box(train,timber,i*.394,.071,.72,.189,.102,1.21);
+    for(const z of [.248,1.19])box(train,navy,0,.14,z,6.1,.09,.071);
     pine(p,-1.811,-1.327,.65);pine(p,1.53,-1.638,.71);
   }
   function journal(p){
@@ -320,13 +329,80 @@ export function makeDiorama(scene,hidePlayer=false){
     drum(lens,glass,0,.94,0,.32,.06);
     pine(p,-1.39,-.08,.63);
   }
+  if (expedition){
+    const terrace=makeTerrace(scene,nodes[0].x,nodes[0].z,kit);
+    const landmarks=[];
+    for(const n of nodes){
+      const root=group(scene,n.x,n.y+(n.i===0?terraceTop:0),n.z);
+      ({house,market,windward:airfield,garden,starbound:journal,railway})[n.id](root);
+      build(root);landmarks.push(root);
+    }
+    const windowGeo=new T.PlaneGeometry(1,1),windowMat=new T.MeshBasicMaterial({color:'#ffd58a',toneMapped:false});
+    const glasswork=new T.Group();scene.add(glasswork);glasswork.visible=false;
+    for(const {matrix,w,h} of windows){
+      const pane=new T.Mesh(windowGeo,windowMat);
+      pane.matrix.copy(matrix).scale(new T.Vector3(w,h,1));pane.matrixAutoUpdate=false;glasswork.add(pane);
+    }
+    const {player,pose}=createCourier(kit);
+    scene.add(player);player.visible=!hidePlayer;
+    return {player,pose,setNight:value=>glasswork.visible=value,tick(t){
+      kit.tick(t);
+      const n=nodes[4],d=drift(n,t);
+      landmarks[4].position.set(n.x+d[0],n.y+d[1],n.z+d[2]);
+    },dispose(){kit.dispose();terrace.dispose();windowGeo.dispose();windowMat.dispose();}};
+  }
+  const terrace=makeTerrace(scene,stops[0].x,stops[0].z,kit);
   for(const stop of stops){
-    const p=group(land,stop.x,0,stop.z);
-    base(p,stop);
+    const raised=stop.id==='house';
+    const p=group(land,stop.x,raised?terraceTop:0,stop.z);
+    if(!raised)base(p,stop);
     ({house,market,windward:airfield,garden,starbound:journal,railway})[stop.id](p);
   }
   routes.forEach(bridge);
   build(land);
+  const shuttleRoot=new T.Group();
+  shuttleRoot.position.set(stops[5].x,0,stops[5].z+.04);shuttleRoot.rotation.y=-.27;
+  const train=group(shuttleRoot);train.scale.x=.77;
+    for(const x of [-1.32,1.32]){
+      drum(train,navy,x,.362,.72,.295,1.04,1,16).rotation.x=Math.PI/2;
+      drum(train,gold,x,.362,1.251,.124,.06).rotation.x=Math.PI/2;
+    }
+    box(train,'#ce4a38',0,.945,.72,3.91,1.07,1.25);
+    box(train,milk,0,1.298,.72,3.91,.556,1.261);
+    box(train,navy,0,1.627,.72,4.09,.162,1.378);
+    box(train,gold,0,.897,.72,3.92,.065,1.263);
+    for(let j=-2;j<=2;j++){
+      const x=j*.726;
+      box(train,navy,x,1.271,.72,.608,.452,1.282);
+      box(train,glass,x-.016,1.292,.72,.53,.377,1.29);
+      box(train,milk,x-.115,1.294,1.374,.039,.348,.028).rotation.z=-.38;
+    }
+    for(const s of [-1,1]){
+      box(train,navy,s*1.951,1.304,.72,.047,.45,.84);
+      for(const z of [.31,1.11])ball(train,lamp,s*1.958,.727,z,.093);
+    }
+
+  build(shuttleRoot,t=>{
+    const [x,z]=[stops[5].x,stops[5].z+.04],phase=t%15;
+    const smooth=x=>x*x*(3-2*x);
+    const run=phase<4.1?-1.13+1.13*smooth(phase/4.1):phase<10?0:1.13*smooth((phase-10)/5);
+    shuttleRoot.position.set(x+run*Math.cos(-.27),0,z-run*Math.sin(-.27));
+  });
+  const racingWater=new T.Group();
+  racingWater.position.set(stops[3].x,0,stops[3].z);racingWater.rotation.y=.36;
+  for(let k=0;k<11;k++){
+    const x=(k%3-1)*.21; const z=.57+(k*.293)%3.14;
+    box(racingWater,k%3?'!#b8f3ef':'!#c8faf4',x,.082,z,.022,.011,.15+k%3*.07);
+  }
+  build(racingWater,t=>{racingWater.position.x=stops[3].x+Math.sin(.36)*((t*.32)%.29);racingWater.position.z=stops[3].z+Math.cos(.36)*((t*.32)%.29);});
+  const nightWindows=new T.Group(),windowGeo=new T.PlaneGeometry(1,1);
+  const windowMat=new T.MeshBasicMaterial({color:'#ffcf7e',toneMapped:false});
+  for(const {matrix,w,h} of windows){
+    const pane=new T.Mesh(windowGeo,windowMat);
+    pane.matrix.copy(matrix).scale(new T.Vector3(w,h,1));pane.matrixAutoUpdate=false;nightWindows.add(pane);
+  }
+  nightWindows.visible=false;scene.add(nightWindows);
+
 
   function rotor(x,y,z) {
     const sails=new T.Group();sails.position.set(x,y,z);
@@ -379,6 +455,10 @@ export function makeDiorama(scene,hidePlayer=false){
 
   const {player,pose}=createCourier(kit);
   scene.add(player);
+  const contactGeo=new T.CircleGeometry(.39,26);
+  const contactMat=new T.MeshBasicMaterial({color:'#30463b',opacity:.20,transparent:true,depthWrite:false});
+  const contact=new T.Mesh(contactGeo,contactMat);contact.rotation.x=-Math.PI/2;contact.scale.y=.71;contact.position.y=.047;
+  player.add(contact);
   player.visible=!hidePlayer;
-  return {tick:kit.tick,dispose:kit.dispose,player,pose};
+  return {tick:kit.tick,dispose(){kit.dispose();terrace.dispose();windowGeo.dispose();windowMat.dispose();contactGeo.dispose();contactMat.dispose();},setNight(value){nightWindows.visible=value;},player,pose};
 }

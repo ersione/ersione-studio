@@ -42,7 +42,7 @@ for(const fallback of [false,true]){
       await expect(exit).toBeInViewport({ratio:1});
       await exit.tap();
       await expect(page.locator('.sky-ready')).toBeVisible({timeout:18000});
-      await page.locator('[data-stop="house"]').tap();
+      await page.locator('.sky-bar .sky-enter').tap();
       await expect(page.locator('.room canvas')).toBeVisible({timeout:18000});
       await exit.focus();
       await page.keyboard.press('Enter');

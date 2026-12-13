@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {stops,landing} from './chart.js';
+import {stops} from './chart.js';
+import {entry,spawn} from './expedition-terrain.js';
 import {projects} from '../projects.js';
 
 const symbols={
@@ -24,46 +25,65 @@ export function Icon({id}){
   return <svg height="20" width="20" viewBox="0 0 24 24" fill={id==='star'?'currentColor':'none'} stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={symbols[id]}/></svg>;
 }
 
-export function Sky({active,onVisit,paused,night,start,badges:collected}){
+export function Sky({active,onVisit,paused,night,lighting,start,doorReturn,badges:collected}){
   const host=useRef(null),pins=useRef(new Map()),cursor=useRef(null),map=useRef(null);
-  const [state,setState]=useState(()=>({...landing(start),stop:start}));
+  const [state,setState]=useState(()=>({...((doorReturn||start!=='house')?entry(start):spawn),stop:start,gate:null}));
+  const [mode,setMode]=useState(doorReturn?'walk':'view'),[shot,setShot]=useState(doorReturn?'house':null);
   const [ready,setReady]=useState(false), [flat,setFlat]=useState(false);
+  const [clock,setClock]=useState('studio'), [hour,setHour]=useState(11);
   const visit=useRef(onVisit);visit.current=onVisit;
   useEffect(()=>{
     if(!active)return;
     let mounted=true;
-    import('./map.js').then(({createMap})=>{
+    import('./expedition-map.js').then(({createMap})=>{
       if(!mounted)return;
       map.current=createMap(host.current,pins.current,cursor.current,{
-        start,onVisit:id=>visit.current(id),onStatus:setState,onFallback:()=>setFlat(true)
+        start,doorReturn,onVisit:id=>visit.current(id),onStatus:setState,onClock:setHour,onFallback:()=>setFlat(true)
       });
       setReady(true);
-    }).catch(()=>{
+    }).catch(error=>{
+      console.warn('3D map unavailable:',error);
       // Keep every destination available even if the renderer chunk failed.
       if(mounted)setFlat(true);
     });
     return ()=>{mounted=false;map.current?.dispose();};
   },[]);
-  useEffect(()=>{map.current?.setNight(night);},[ready,night]);
+  useEffect(()=>{
+    const el=host.current;
+    const notify=()=>setMode('walk');el?.addEventListener('sky-walking',notify);
+    return ()=>el?.removeEventListener('sky-walking',notify);
+  },[]);
+  useEffect(()=>{if(clock==='studio')map.current?.setClock(lighting==='auto'?'local':night?'night':'day');},[ready,night,lighting,clock]);
   useEffect(()=>{map.current?.setPaused(paused);},[ready,paused]);
   const here=stops.find(s=>s.id===state.stop);
+  const gate=stops.find(s=>s.id===state.gate);
+  const canEnter=Boolean(gate), minutes=Math.floor(hour*60+1e-4);
+  const timeText=String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+  const switchClock=value=>{setClock(value);if(value!=='studio')map.current?.setClock(value,hour);};
+  const begin=id=>{setMode('walk');setShot(null);map.current?.startWalk(id);};
   const select=id=>map.current?map.current.visit(id):onVisit(id);
+  const locate=id=>{setShot(id);setMode('view');if(id)map.current?.look(id);else map.current?.reset();};
+  const changeMode=value=>{setMode(value);map.current?.setMode(value);};
+  const selected=stops.find(s=>s.id===shot);
+  const detail={house:'하단 마당에서 돌계단을 오르면 만나는 하늘 작업실.',market:'세 작업대에서 Ersione의 프로젝트를 만나보세요.',windward:'등대 아래 격납고에서 떠나는 하늘 항해.',garden:'물길과 빛이 모이는 작은 정원.',starbound:'돔 아래 망원경에서 시작되는 별빛 원정.',railway:'목조 역에 들어오는 구름섬 셔틀.'};
+  const directions={railway:'오른쪽 돌계단은 작업실 · 왼쪽 나무다리는 비행장',house:'아래 마당 오른쪽의 청록색 점프대로 정원행',garden:'꽃길 오른쪽 보라색 차원문은 천문대행',starbound:'보라색 차원문을 열면 정원으로 돌아가요',windward:'선로 옆 나무다리를 건너면 구름 급행',market:'남쪽 돌다리로 내려가면 작업실'};
+  const viewNames={house:'작업실',market:'구름 시장',windward:'비행장',garden:'정원',starbound:'천문대',railway:'기차역'};
   function padDown(e,x,z){
-    e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);map.current?.setDirection(x,z);
+    changeMode('walk');e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);map.current?.setDirection(x,z);
   }
   const padUp=()=>map.current?.setDirection(0,0);
-  return <section className="archipelago" aria-label="하늘 지도">
+  return <section className="archipelago" aria-label="하늘 지도" data-tour-mode={mode} data-tour-shot={shot||'overview'}>
     <div className="world-heading">
       <div>
         <p className="chart-kicker">THE SKY ISLES</p>
         <h1>구름섬 작업실</h1>
-        <p className="intro-copy"><b>Louis Kim</b>의 프로젝트와 게임이 사는 곳.</p>
+        <p className="intro-copy">선착장에서 출발해, 구름 위에 숨은 길을 찾아요.</p>
       </div>
       <button className="stamp-pill" data-stop="journal" onClick={()=>onVisit('journal')}><Icon id="journal"/>여행 기록 <span>{collected.length} / {badges.length}</span></button>
     </div>
     <div className={'sky-map'+(flat?' sky-flat':'')+(ready?' sky-ready':'')}>
       <div ref={host} className="sky-engine"/>
-      {!ready&&<img className="sky-preview" src="/sky-base.webp" width="1460" height="940" alt="작업실, 구름 시장, 비행장, 정원, 천문대와 기차역이 다리로 이어진 구름섬"/>}
+      {!ready&&<img className="sky-preview" src="/sky-expedition-day.webp" width="1460" height="940" alt="돌계단, 점프대와 차원문으로 연결되는 여섯 구름섬"/>}
       <div className="sky-pins">
         {stops.map((s,i)=><button key={s.id} ref={el=>{if(el)pins.current.set(s.id,el);}} className="sky-pin" style={{'--pin':s.color}} data-stop={s.id}
           aria-label={s.name+(i>=2?' 게임 시작':' 들어가기')} onClick={()=>select(s.id)}>
@@ -71,11 +91,25 @@ export function Sky({active,onVisit,paused,night,start,badges:collected}){
         </button>)}
       </div>
       <i ref={cursor} className="sky-cursor" aria-hidden="true"/>
+      <div className="view-toggle" role="group" aria-label="탐험 방식"><button type="button" aria-pressed={mode==='view'} onClick={()=>changeMode('view')}>둘러보기</button><button type="button" aria-pressed={mode==='walk'} onClick={()=>{if(mode==='view'){if(shot)begin(shot);else changeMode('walk');}}}>걸어보기</button></div>
+      {mode==='view'&&!shot&&<div className="launch-card"><small>01　/　CLOUD TERMINAL</small><strong>구름 급행 선착장</strong><span>돌계단 너머 작업실, 건너편엔 점프대로 닿는 정원.</span><button onClick={()=>begin()}>탐험 시작 <Icon id="arrow"/></button></div>}
+      {mode==='walk'&&<div className="expedition-location"><small>SKY ISLES　/　ON FOOT</small><strong>{here?.name||'구름 사이'}</strong><span>{state.notice||directions[here?.id]||'WASD로 이동 · 드래그로 시점 회전'}</span></div>}
+      {state.notice&&<i className="transit-effect" aria-hidden="true"/>}
       <div className="sky-tools">
         <button onClick={()=>map.current?.setZoom(1.32)} aria-label="지도 확대"><Icon id="plus"/></button>
         <button onClick={()=>map.current?.setZoom(1/1.32)} aria-label="지도 축소"><Icon id="minus"/></button>
-        <button onClick={()=>map.current?.reset()} aria-label="처음 시점으로 돌아가기"><Icon id="reset"/></button>
+        <button onClick={()=>locate(null)} aria-label="처음 시점으로 돌아가기"><Icon id="reset"/></button>
       </div>
+    </div>
+    {selected&&mode==='view'&&<div className="view-note" aria-live="polite"><div><span className="view-tag">SKY ISLES / {String(stops.indexOf(selected)+1).padStart(2,'0')}</span><strong>{selected.name}</strong><p>{detail[selected.id]}</p>{selected.id==='house'&&<button className="bridge-walk" type="button" onClick={()=>{begin('steps');}}>돌계단 걸어보기</button>}{selected.id!=='house'&&<button className="bridge-walk" type="button" onClick={()=>begin(selected.id)}>여기서 걸어보기</button>}</div><button className="sky-enter" onClick={()=>select(selected.id)}>{stops.indexOf(selected)>1?'게임 시작':'들어가기'} <Icon id="arrow"/></button></div>}
+    <nav className="view-dock" aria-label="시점 바로가기"><button type="button" aria-pressed={!shot} onClick={()=>locate(null)}>전경</button>{stops.map(s=><button type="button" key={s.id} aria-pressed={shot===s.id} onClick={()=>locate(s.id)}><Icon id={s.id}/>{viewNames[s.id]}</button>)}</nav>
+    <div className="sky-clock" role="group" aria-label="구름섬 시간">
+      <label htmlFor="clock-mode">하늘 시계</label>
+      <select id="clock-mode" value={clock} onChange={e=>switchClock(e.target.value)}>
+        <option value="studio">스튜디오 설정</option><option value="local">실제 시간</option><option value="cycle">2분짜리 하루</option><option value="manual">직접 조절</option>
+      </select>
+      <input aria-label="시간 이동" type="range" min="0" max="23.99" step=".05" value={hour} onChange={e=>{const n=+e.target.value;setClock('manual');setHour(n);map.current?.setClock('manual',n);}}/>
+      <output>{timeText}</output>
     </div>
     <div className="sky-bar">
       <div className="sky-pad" aria-label="캐릭터 이동">
@@ -83,9 +117,9 @@ export function Sky({active,onVisit,paused,night,start,badges:collected}){
           <button key={arrow} aria-label={'캐릭터 '+title+'으로 이동'} onPointerDown={e=>padDown(e,x,z)}
             onPointerUp={padUp} onPointerCancel={padUp} onLostPointerCapture={padUp} onBlur={padUp}>{arrow}</button>)}
       </div>
-      <output className="visually-hidden" aria-label="캐릭터 위치" data-player-x={state.x} data-player-z={state.z}>{here?.name||'구름다리'}</output>
-      <span className="sky-guide"><strong>섬을 눌러 바로 이동</strong><span>WASD / 방향키로 걷기</span>{flat?'가벼운 모드':'드래그로 회전'}</span>
-      {here?<button className="sky-enter" onClick={()=>select(here.id)}><kbd>E</kbd> {here.name} <Icon id="arrow"/></button>:<span>구름다리 위</span>}
+      <output className="visually-hidden" aria-label="캐릭터 위치" data-player-x={state.x} data-player-z={state.z} data-player-y={state.y}>{here?.name||'구름다리'}</output>
+      <span className="sky-guide">{flat?'가벼운 모드 · 지도에서 탐험':mode==='walk'?'WASD · 방향키로 이동':'드래그로 회전 · 휠로 확대'} <a href="#studio-directory">게임·프로젝트 목록 ↓</a></span>
+      {mode==='walk'&&state.trip?<button className="sky-enter" onClick={()=>map.current?.interact()}><kbd>E</kbd> {state.trip} <Icon id="arrow"/></button>:canEnter?<button className="sky-enter" onClick={()=>select(gate.id)}><kbd>E</kbd> {gate.name} <Icon id="arrow"/></button>:<span className="walk-location">{mode==='walk'?'길을 따라 문이나 점프대를 찾아요':'드래그로 둘러보기'}</span>}
     </div>
   </section>;
 }
