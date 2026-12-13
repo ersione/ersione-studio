@@ -7,7 +7,7 @@ import {nodes,entry,courtyard,spawn,spans,drift,region,surface,transit,walkExped
 import {advanceSkyClock,celestial} from './sky-clock.js';
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi)), approach=(a,b,k)=>a+(b-a)*k;
 const arrows=['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d'];
-const viewCenter=new T.Vector3(0,-.25,3);
+const viewCenter=new T.Vector3(-.80,-.4,3);
 export function createMap(host,pins,cursor,{start,doorReturn,onVisit,onStatus,onFallback,onClock,onDialogue}){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const capture=new URLSearchParams(location.search).get('capture')==='sky';
@@ -56,7 +56,7 @@ export function createMap(host,pins,cursor,{start,doorReturn,onVisit,onStatus,on
   let pad=[0,0],pointer=null;
   const on=(el,n,fn,opts)=>el.addEventListener(n,fn,{...opts,signal:signal.signal});
   function resize(){
-    w=host.clientWidth||1;h=host.clientHeight||1;fit=Math.min(w/(w<640?72:69),h/43);
+    w=host.clientWidth||1;h=host.clientHeight||1;fit=Math.min(w/(w<640?86:79),h/53);
     if(renderer)renderer.setSize(w,h);
     else{canvas.width=Math.round(w*2);canvas.height=Math.round(h*2);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(2,0,0,2,0,0);}
     walkCamera.aspect=w/h;walkCamera.updateProjectionMatrix();dirty=true;
@@ -135,7 +135,7 @@ export function createMap(host,pins,cursor,{start,doorReturn,onVisit,onStatus,on
     if(renderer){terrain.orient(c,reduced?0:t);renderer.render(scene,c);if(capture)canvas.dataset.renderedHour=hour.toFixed(2);}
     else{
       ctx.clearRect(0,0,w,h);
-      const f=(fit/(Math.min(1460/69,940/43)))*(zf*(detail?1.4:1));
+      const f=(fit/(Math.min(1460/79,940/53)))*(zf*(detail?1.4:1));
       mark.copy(viewCenter).project(c);
       const cel=celestial(hour),mix=cel.twilight*.84;
       for(const [plate,opacity] of [[plates.night,1],[plates.day,cel.day],[plates.dusk,mix]]){

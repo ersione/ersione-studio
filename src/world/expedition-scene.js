@@ -3,8 +3,8 @@ import {workshop} from './workshop.js';
 import {nodes,spans,spanHeight,transit,drift,railRoute} from './expedition-terrain.js';
 import {celestial} from './sky-clock.js';
 const tau=Math.PI*2;
-const hues=['#4a9e75','#709e66','#b2a16b','#47a789','#738aba','#6f9d72'];
-const earth=['#728f96','#948c91','#9c8d78','#578a89','#786f98','#728c85'];
+const hues=['#4a9e75','#709e66','#b2a16b','#47a789','#738aba','#6f9d72','#529794','#a1976e','#7f83a8'];
+const earth=['#728f96','#948c91','#9c8d78','#578a89','#786f98','#728c85','#557f88','#9b795f','#6a6a8a'];
 
 export function populateExpedition(scene){
   const kit=workshop(scene),{box,drum,beam,ball,pebble,group,ring,build,random}=kit;
@@ -66,6 +66,45 @@ export function populateExpedition(scene){
           for(let j=0;j<5;j++)box(root,'#c7b29a',cx+j*.04,.02,cz+.92+j*.22,1.05,.038,.20);
         }
       }
+      if(n.id==='skydefense'){
+        const fort=group(root,0,0,-.27);
+        box(fort,'#7399a9',0,.72,0,2.64,1.54,2.02);
+        box(fort,'#b5cbd2',0,.86,1.05,2.68,1.24,.14);
+        box(fort,'#263f55',0,.63,1.14,.58,1.23,.18);
+        for(const x of [-1.48,1.48]){
+          drum(fort,'#63889b',x,1.19,0,.48,2.32,.92,8);
+          drum(fort,'#2f5268',x,2.41,0,.57,.35,1,8);
+          for(let j=0;j<6;j++){const a=j*tau/6;box(fort,'#c2d8da',x+Math.cos(a)*.46,2.67,Math.sin(a)*.46,.22,.29,.23);}
+          pebble(fort,'!#8df1e9',x,2.63,0,.19,.26,.19);
+        }
+        for(let i=-2;i<=2;i++)box(fort,'#c2d8da',i*.44,1.60,1.03,.22,.33,.22);
+      }
+      if(n.id==='cloudracer'){
+        const track=group(root,0,.035,-.45);
+        for(let i=0;i<42;i++){
+          const a=i*tau/42,x=3.3*Math.cos(a),z=2.65*Math.sin(a);
+          const tile=box(track,'#566673',x,.01,z,.56,.07,1.07);tile.rotation.y=Math.atan2(-3.3*Math.sin(a),2.65*Math.cos(a))+Math.PI*.5;
+          if(i%3===0)ball(track,i%2?'!#ffd6a3':'!#7affed',x*1.15,.15,z*1.15,.105);
+        }
+        for(const x of [-.82,.82])box(root,'#a65a47',x,1.02,-.27,.16,2.03,.16);
+        box(root,'#a65a47',0,2.08,-.27,1.91,.27,.23);
+        for(let i=0;i<8;i++)box(root,i%2?'#202e3e':'#f6ead8',-.70+i*.20,2.11,-.127,.19,.18,.035);
+        ball(root,'#df7851',0,.34,.25,.65,.26,.98);
+        ball(root,'#6cbbce',0,.56,.15,.35,.20,.47);
+      }
+      if(n.id==='starsurvival'){
+        const crater=group(root,0,0,-.27);
+        for(let i=0;i<15;i++){
+          const a=i*tau/15;
+          pebble(crater,i%2?'#5c5474':'#78618c',1.68*Math.cos(a),.18,1.42*Math.sin(a),.44,.47,.42).rotation.y=a;
+        }
+        drum(crater,'#504666',0,.03,0,1.42,.09,1,14);
+        for(const [x,z,h] of [[0,0,1.86],[-.39,.35,1.14],[.62,-.20,.94]]){
+          const m=pebble(crater,'!#c595ff',x,h*.44,z,.38,h*.56,.33);m.rotation.z=x*.51;
+          pebble(crater,'#8760c0',x+.14,h*.38,z+.18,.27,h*.42,.25).rotation.z=-.23;
+        }
+        for(const s of [-1,1]){const q=group(root,s*2.5,0,-1.95);drum(q,'#d5a4a5',0,.57,0,.75,1.19,0,4);box(q,'#3d3454',0,.18,.49,.37,.35,.09);}
+      }
       // A paved pedestrian lane tapers into a plaza, leaving the landscape edge open.
       for(let j=0;j<28;j++){
         const z=1+j*.15, x=.22*Math.sin(j*.26);
@@ -103,7 +142,7 @@ export function populateExpedition(scene){
     }
   }
   build(bridge);
-  const pads=transit.filter(q=>q.id==='wind'||q.id==='star');
+  const pads=transit.filter(q=>!q.id.startsWith('return-'));
   for(const q of pads)for(const coord of [q.a,q.b]){
     const [x,y,z]=coord, p=group(scene,x,y,z);
     const portal=q.kind==='portal', c=portal?'!#cc9bff':'!#83ffed';

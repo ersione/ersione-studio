@@ -46,7 +46,7 @@ test('jump pads and portal are walkable; portal tracks the moving island',()=>{
       if(side==='a')assert.equal(nearbyTrip({x,y,z},t)?.id,tr.id);
     }
   }
-  assert.notDeepEqual(transitPos(transit[2],'b',0),transitPos(transit[2],'b',9));
+  assert.notDeepEqual(transitPos(transit.find(t=>t.id==='star'),'b',0),transitPos(transit.find(t=>t.id==='star'),'b',9));
 });
 test('rising and setting sun travel across the sky in opposite directions',()=>{
   assert.ok(sunAt(7).x<sunAt(17).x);
@@ -80,4 +80,16 @@ test('dusk lighting is continuous and the moon casts the dominant midnight light
   assert.equal(n.sunLight,0);
   assert.equal(d.moonLight,0);
   assert.ok(n.moonLight>.7&&n.moonGlow>.9&&n.stars>.9);
+});
+
+test('all three new destinations have safe entrances and a route from the islands',()=>{
+  for(const [id,start] of [['skydefense',entry('market')],['cloudracer',entry('cloudracer')],['starsurvival',entry('starsurvival')]]){
+    const gate=entry(id);
+    assert.equal(surface(gate.x,gate.z),gate.y);
+    if(id==='skydefense'){assert.ok(canReach(start,gate));continue;}
+    const trip=transit.find(t=>t.id===({cloudracer:'return-rally',starsurvival:'return-meteor'})[id]);
+    const [x,y,z]=transitPos(trip,'a',0);
+    assert.equal(surface(x,z),y);
+    assert.ok(canReach(gate,{x,z}));
+  }
 });

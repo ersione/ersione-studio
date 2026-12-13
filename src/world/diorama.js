@@ -332,7 +332,7 @@ export function makeDiorama(scene,hidePlayer=false,{expedition=false}={}){
   if (expedition){
     const terrace=makeTerrace(scene,nodes[0].x,nodes[0].z,kit);
     const landmarks=[];
-    for(const n of nodes){
+    for(const n of nodes.slice(0,stops.length)){
       const root=group(scene,n.x,n.y+(n.i===0?terraceTop:0),n.z);
       ({house,market,windward:airfield,garden,starbound:journal,railway})[n.id](root);
       build(root);landmarks.push(root);

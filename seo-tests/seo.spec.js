@@ -13,7 +13,7 @@ test('initial HTML exposes portfolio, links and truthful structured data',async(
 });
 test('portfolio stays readable without JavaScript',async({browser})=>{
  const context=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});const page=await context.newPage();
- await page.goto('http://127.0.0.1:4177/');await expect(page.getByRole('heading',{level:1})).toBeVisible();await expect(page.getByAltText('작업실, 구름 시장, 비행장, 정원, 천문대와 기차역이 다리로 이어진 구름섬')).toBeVisible();
+ await page.goto('http://127.0.0.1:4177/');await expect(page.getByRole('heading',{level:1})).toBeVisible();await expect(page.getByAltText('돌계단, 점프대와 차원문으로 연결되는 아홉 구름섬')).toBeVisible();
  await page.getByText('작업실과 프로젝트 소개',{exact:true}).click();await expect(page.getByRole('link',{name:'Company Lens 서비스 둘러보기 ↗'})).toBeVisible();await expect(page.getByRole('heading',{name:'PogoAtlas',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  await page.screenshot({path:'test-results/seo-no-js.png',fullPage:true});await context.close();

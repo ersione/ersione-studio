@@ -6,6 +6,8 @@ import {games} from './games';
 import Arcade from './Arcade';
 import {useLighting} from './use-lighting';
 import {stops} from './world/chart';
+import {expansion} from './world/expansion';
+const destinations=[...stops,...expansion];
 import {Sky,Products,Journal,GameShelf,Icon,badges} from './world/Sky';
 import './style.css';
 import './mini-games.css';
@@ -13,10 +15,14 @@ import './studio-layout.css';
 import './studio-theme.css';
 import './world/sky.css';
 import './world/fieldguide.css';
+import './world/expedition-theme.css';
 
 const House=React.lazy(()=>import('./House.jsx'));
 
 const campaigns = {
+  skydefense: React.lazy(() => import('./skydefense/SkyDefense.jsx')),
+  cloudracer: React.lazy(() => import('./cloudracer/CloudRacer.jsx')),
+  starsurvival: React.lazy(() => import('./starsurvival/StarSurvival.jsx')),
   railway: React.lazy(() => import('./railway/Railway.jsx')),
   starbound: React.lazy(() => import('./starbound/Starbound.jsx')),
   windward: React.lazy(() => import('./windward/Windward.jsx')),
@@ -31,7 +37,7 @@ function Campaign({id,onExit,onComplete}){
     el.showModal();
     return ()=>el.close();
   },[]);
-  return <dialog ref={ref} className="campaign" aria-label={stops.find(s=>s.id===id).name} onCancel={e=>e.preventDefault()}>
+  return <dialog ref={ref} className="campaign eds-theme" data-brand="blue" aria-label={destinations.find(s=>s.id===id).name} onCancel={e=>e.preventDefault()}>
     <React.Suspense fallback={<button type="button" onClick={onExit}>불러오는 중 · 돌아가기</button>}>
       <Game onExit={onExit} onComplete={onComplete}/>
     </React.Suspense>

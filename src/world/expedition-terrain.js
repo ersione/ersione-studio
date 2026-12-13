@@ -1,8 +1,9 @@
 // One coordinate system for the artwork, feet, stair treads and transit gates.
 import {inContour,rockContour,groundHeight,workshopIsland,approach,terraceTop,porch} from './terrace-terrain.js';
 import {stops} from './chart.js';
-export const nodes=stops.map((s,i)=>{
-  const [x,y,z,r]=[[0,0,3,4.3],[-13,2.4,-8,7],[-22,.5,7,7],[15,-1.4,-2,7.1],[26,7,12,5.8],[-7,-1.2,16,6.5]][i];
+import {expansion} from './expansion.js';
+export const nodes=[...stops,...expansion].map((s,i)=>{
+  const [x,y,z,r]=[[0,0,3,4.3],[-13,2.4,-8,7],[-22,.5,7,7],[15,-1.4,-2,7.1],[26,7,12,5.8],[-7,-1.2,16,6.5]][i]||[s.x,s.y,s.z,s.r];
   const g=i===0?[x+porch.x-workshopIsland.x,y+terraceTop,z+porch.z-workshopIsland.z]:[x, y, z+2.8];
   const outline=i===0?rockContour:Array.from({length:24},(_,j)=>{
     const a=j*Math.PI/12,k=r*(.92+.12*Math.sin(3*a+i)+.055*Math.cos(7*a+2*i));
@@ -17,9 +18,14 @@ export const spawn={x:-5.4,y:station.y,z:18.8};
 export const spans=[
   {a:[-.48,0,6.6], b:[-3.98,-1.2,12.45],w:1.75,kind:'steps'},
   {a:[-.85,0,-.74], b:[-11.44,2.4,-5.42],w:1.92,kind:'steps'},
+  {a:[-16.30,2.4,-9.15], b:[-25.15,4,-11.78],w:1.86,kind:'steps'},
   {a:[-10.05,-1.2,16.35], b:[-19.79,.5,9.2],w:1.62,kind:'bridge'},
 ];
 export const transit=[
+  {id:'rally',kind:'jump',name:'랠리 협곡행 점프대',a:[-10.05,-1.2,18.45],b:[-14.28,-4,24.05],duration:1.52},
+  {id:'return-rally',kind:'jump',name:'기차역행 점프대',a:[-14.28,-4,24.05],b:[-10.05,-1.2,18.45],duration:1.52},
+  {id:'meteor',kind:'portal',name:'운석 분지 차원문',a:[17.15,-1.4,-5.75],b:[19.1,4,-17.4],duration:1.05},
+  {id:'return-meteor',kind:'portal',name:'정원행 차원문',a:[19.1,4,-17.4],b:[17.15,-1.4,-5.75],duration:1.05},
   {id:'wind',kind:'jump',name:'바람 점프대',a:[3.16,0,3.92],b:[10.46,-1.4,1.35],duration:1.7},
   {id:'return-wind',kind:'jump',name:'작업실행 점프대',a:[10.46,-1.4,1.35],b:[3.16,0,3.92],duration:1.7},
   {id:'star',kind:'portal',name:'천문대 차원문',a:[17.25,-1.4,2.17],b:[28.44,7,14.25],duration:1.05},
@@ -56,7 +62,7 @@ export function surface(x,z,t=0){
       y=groundHeight(lx,lz);
     }else{
       if(n.i===1&&cottages.some(([cx,cz])=>Math.abs(x-n.x-cx)<.83&&Math.abs(z-n.z-cz)<.85))return null;
-      const [a,b,w,d]=fixtures[n.i-1];
+      const [a,b,w,d]=fixtures[n.i-1]||[n.x,n.z-.27,1.44,1.17];
       if(Math.abs(x-a-dx)<w&&Math.abs(z-b-dz)<d)return null;
       y=n.y+dy;
     }

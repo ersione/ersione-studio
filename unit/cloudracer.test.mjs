@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {COURSES,fresh,advance,pad,formatTime} from '../src/cloudracer/engine.mjs';
+const trial=(c,pilot)=>{let s=fresh(c);for(let i=0;i<4400&&s.phase==='running';i++)s=advance(s,pilot(s));return s};
+const pilot=s=>{const x=s.x+s.vx*.19;return {gas:true,left:x>.11,right:x<-.11,boost:s.z>200&&s.charge>6}};
+test('all three course profiles complete with a repeatable pilot',()=>{for(const c of COURSES){const run=trial(c,pilot);assert.equal(run.phase,'finished');assert.ok(run.medal);assert.deepEqual(run,trial(c,pilot));}});
+test('idle times out and freezes',()=>{const run=trial(COURSES[0],()=>({}));assert.equal(run.phase,'timeout');assert.equal(advance(run,{gas:true}),run);});
+test('boost requires throttle and energy and shoulders penalize speed',()=>{const s={...fresh(COURSES[0]),v:176};assert.equal(advance(s,{boost:true}).boost,false);assert.equal(advance({...s,charge:0},{gas:true,boost:true}).boost,false);assert.ok(advance(s,{gas:true,boost:true}).v>s.v); assert.ok(advance({...s,x:1.6},{gas:true,boost:true}).v<s.v)});
+test('a boost gate awards energy once, only when aligned',()=>{const c=COURSES[0];const s={...fresh(c),z:c.length*c.gates[0]-.1,v:105,x:pad(0),charge:0};const good=advance(s,{gas:true});assert.equal(good.pickups,1);assert.ok(good.charge>35);assert.equal(advance(good).pickups,1);assert.equal(advance({...s,x:0}).pickups,0);});
+test('braking slows the hovercraft and time is display-ready',()=>{const s={...fresh(COURSES[0]),v:180}; assert.ok(advance(s,{brake:true}).v<advance(s).v);assert.equal(formatTime(9.2),'0:09.20');});
