@@ -31,6 +31,11 @@
 .islands.app .archipelago :is(.intro-copy,.intro-copy b){color:var(--muted-ink);font-size:14px}
 .stamp-pill,.sky-pin,.sky-tools button,.sky-pad button,.sky-enter,.studio-return button {display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--edge);background:var(--tag);color:var(--ink);padding:0 15px;font-size:13px;min-height:42px;border-radius:32px;box-shadow:0 4px 14px #13305c13;font-weight:700;white-space:nowrap;transition:background .18s,box-shadow .18s}
 .stamp-pill {pointer-events:auto}
+/* The desktop title sits over open sky. Get it out of the way when a
+   close-up fills that space, while keeping the map's heading accessible. */
+@media(min-width:761px) {
+  .archipelago:has(.sky-engine[data-closeup]) .world-heading>div {opacity:0}
+}
 .stamp-pill span {font:700 12px system-ui,sans-serif;color:var(--muted-ink)}
 .sky-map{height:clamp(570px,72svh,790px);position:relative;overflow:hidden;margin:0 -5vw}
 .sky-engine,.sky-preview,.sky-pins{position:absolute;inset:0;width:100%;height:100%}
@@ -42,8 +47,8 @@
 .sky-pin:before {content:"";position:absolute;bottom:-6px;width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:1px;left:calc(50% - 6px)}
 .sky-ready .sky-pin {position:absolute;transform:translate(-50%,-100%)}
 .sky-pin[hidden],.sky-cursor[hidden]{display:none}
-.sky-ready .sky-pin:is([data-stop=house],[data-stop=journal],[data-stop=windward]) {transform:translate(-50%,0)}
-.sky-ready .sky-pin:is([data-stop=house],[data-stop=journal],[data-stop=windward]):before {top:-6px}
+.sky-ready .sky-pin:is([data-stop=house],[data-stop=starbound],[data-stop=railway],[data-stop=windward]) {transform:translate(-50%,0)}
+.sky-ready .sky-pin:is([data-stop=house],[data-stop=starbound],[data-stop=railway],[data-stop=windward]):before {top:-6px}
 .sky-pin:is(:hover,:focus-visible){background:#fff2bd;box-shadow:0 4px 0 #13284019,0 14px 24px #172d523a;z-index:5}
 .sky-cursor {display:none;position:absolute;pointer-events:none;width:0;height:0;border:7px solid transparent;border-top:10px solid #fff4b1;filter:drop-shadow(0 1px 3px #572913);transform:translate(-50%,-70%)}
 .sky-ready .sky-cursor:not([hidden]){display:block}
@@ -74,6 +79,8 @@
 .game-shelf,.product-shelf {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
 .travel-ticket{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:15px;isolation:isolate;text-align:left;overflow:hidden;border-radius:22px;min-height:clamp(216px,18vw,280px);padding:clamp(22px,2.5vw,38px);color:white;text-shadow:0 1px 10px #15244d65;background:#164153}
 .travel-ticket:before,.travel-ticket:after {content:"";position:absolute;inset:0;z-index:-2;transition:transform .4s;background:url('/flight.webp') no-repeat right center/cover}
+.travel-ticket.starbound:before {background-image:url('../starbound/cover.svg')}
+.travel-ticket.railway:before {background-image:url('/railway.webp')}
 .travel-ticket.garden:before {background-image:url('/bloom.webp')}
 .travel-ticket:after {background:linear-gradient(20deg,#101a42ec 0%,#11204da8 31%,transparent 70%);z-index:-1}
 .travel-ticket:hover:before{transform:scale(1.035)}
@@ -176,3 +183,17 @@
 .sky-engine,.sky-preview{mask-image:linear-gradient(to top,transparent,black 10%);mask-composite:intersect}
 .sky-ready .sky-pin[data-stop=windward]{color:#b3391e}
 @media(max-width:360px){.islands .wordmark{font-size:17px;gap:1px}.islands .wordmark svg{width:21px}}
+
+.indoors .room {position:relative}
+.front-door {
+  position:absolute; z-index:2; transform:translateX(-50%); white-space:nowrap;
+  border-radius:24px; background:#135b53; color:#fff8de; padding:0 16px;
+  min-height:40px; font-size:13px; font-weight:750;
+  box-shadow:0 3px 0 #133937,0 8px 15px #25333b2e;
+}
+.front-door::before {
+  content:""; position:absolute; width:12px; height:12px; top:-5px;
+  left:calc(50% - 6px); background:inherit; transform:rotate(45deg);
+}
+.front-door:hover, .front-door:focus-visible {background:#943d22}
+@media(max-width:600px) { .front-door{font-size:11px;padding-inline:12px;min-height:36px} }

@@ -1,3 +1,4 @@
+import {createCourier} from '../courier.js';
 import * as T from 'three';
 import {routes,stops} from './chart.js';
 import {workshop} from './workshop.js';
@@ -267,6 +268,42 @@ export function makeDiorama(scene,hidePlayer=false){
       ball(fall,'!#c9fafa',x,.09,3.69,.147);
     }
   }
+  function railway(p){
+    // A brass-trimmed electric shuttle waits at the island platform.
+    const train=group(p,0,0,.04);train.rotation.y=-.27;
+    box(train,wood,0,.071,-.91,4.56,.14,1.11);
+    for(const x of [-1.68,1.68])box(train,navy,x,1.24,-.86,.12,2.34,.12);
+    for(const s of [-1,1]){
+      const roof=box(train,'#438c86',0,2.36,-.87+s*.5,4.48,.136,1.1);
+      roof.rotation.x=s*.31;
+      box(train,brass,0,2.17,-.87+s,4.56,.099,.083);
+    }
+    drum(train,navy,0,2.43,.268,.457,.175,1,24).rotation.x=Math.PI/2;
+    drum(train,milk,0,2.43,.364,.362,.055,1,24).rotation.x=Math.PI/2;
+    beam(train,navy,[0,2.43,.409],[0,2.69,.409],.042);
+    beam(train,navy,[0,2.43,.409],[.187,2.333,.409],.043);
+    for(let i=-6;i<=6;i++)box(train,timber,i*.394,.071,.72,.189,.102,1.21);
+    for(const z of [.248,1.19])box(train,navy,0,.14,z,5.18,.09,.071);
+    for(const x of [-1.32,1.32]){
+      drum(train,navy,x,.362,.72,.295,1.04,1,16).rotation.x=Math.PI/2;
+      drum(train,gold,x,.362,1.251,.124,.06).rotation.x=Math.PI/2;
+    }
+    box(train,'#ce4a38',0,.945,.72,3.91,1.07,1.25);
+    box(train,milk,0,1.298,.72,3.91,.556,1.261);
+    box(train,navy,0,1.627,.72,4.09,.162,1.378);
+    box(train,gold,0,.897,.72,3.92,.065,1.263);
+    for(let j=-2;j<=2;j++){
+      const x=j*.726;
+      box(train,navy,x,1.271,.72,.608,.452,1.282);
+      box(train,glass,x-.016,1.292,.72,.53,.377,1.29);
+      box(train,milk,x-.115,1.294,1.374,.039,.348,.028).rotation.z=-.38;
+    }
+    for(const s of [-1,1]){
+      box(train,navy,s*1.951,1.304,.72,.047,.45,.84);
+      for(const z of [.31,1.11])ball(train,lamp,s*1.958,.727,z,.093);
+    }
+    pine(p,-1.811,-1.327,.65);pine(p,1.53,-1.638,.71);
+  }
   function journal(p){
     const q=group(p,.12,0,-.27);
     drum(q,milk,0,.57,0,1.19,1.09,.91,16);
@@ -286,7 +323,7 @@ export function makeDiorama(scene,hidePlayer=false){
   for(const stop of stops){
     const p=group(land,stop.x,0,stop.z);
     base(p,stop);
-    ({house,market,windward:airfield,garden,journal})[stop.id](p);
+    ({house,market,windward:airfield,garden,starbound:journal,railway})[stop.id](p);
   }
   routes.forEach(bridge);
   build(land);
@@ -340,21 +377,8 @@ export function makeDiorama(scene,hidePlayer=false){
   }
   build(sparks,t=>{sparks.position.y=Math.sin(t*.63)*.33;sparks.rotation.y=.03*Math.cos(t*.47);});
 
-  // A little courier in a navy cap and a warm travel coat.
-  const player=new T.Group();
-  ball(player,'#fd823d',0,.58,0,.36,.41,.31);
-  for(const side of [-1,1]){
-    ball(player,navy,side*.16,.16,.05,.155,.17,.24);
-    ball(player,'#f6b579',side*.37,.6,.07,.106,.16,.13);
-  }
-  drum(player,milk,0,.82,0,.39,.14,.9,12);
-  ball(player,'#ffcd99',0,1.18,0,.451,.4,.43);
-  for(const side of [-1,1])ball(player,navy,side*.155,1.17,.39,.045,.066,.044);
-  ball(player,navy,0,1.46,0,.49,.28,.475);
-  ball(player,navy,0,1.42,.32,.46,.059,.34);
-  ball(player,gold,0,1.75,0,.081);
-  box(player,wood,0,.65,-.32,.43,.51,.17);
-  build(player);
+  const {player,pose}=createCourier(kit);
+  scene.add(player);
   player.visible=!hidePlayer;
-  return {tick:kit.tick,dispose:kit.dispose,player};
+  return {tick:kit.tick,dispose:kit.dispose,player,pose};
 }

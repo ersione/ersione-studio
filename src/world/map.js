@@ -1,3 +1,4 @@
+import {paintCourier} from '../courier.js';
 import * as T from 'three';
 import {makeDiorama} from './diorama.js';
 import {atStop,landing,stops,walk} from './chart.js';
@@ -25,7 +26,7 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
   canvas.setAttribute('aria-label','구름섬 지도. 방향키나 WASD로 다리를 건너고 E로 들어가세요. 섬을 눌러도 바로 갈 수 있어요.');
   host.appendChild(canvas);
   let dirty=true,paused=false,visible=true,stamp='',angle=0,zoom=1,fit=1,w=1,h=1,frame=0;
-  let position=landing(start),padX=0,padZ=0;
+  let position=landing(start),padX=0,padZ=0,step=0,facing=1;
   const keys=new Set(),touches=new Map(),ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0);
   const marker=new T.Vector3(),focus=new T.Vector3();
   const listeners=new AbortController();
@@ -48,6 +49,7 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
     renderer.shadowMap.autoUpdate=false;
     renderer.shadowMap.needsUpdate=true;
     model=makeDiorama(scene,capture);
+    model.player.rotation.y=.18;
     // Don't freeze an avatar-shaped shadow on the plaza.
     model.player.traverse(n=>n.castShadow=false);
   }
@@ -64,6 +66,7 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
     dirty=true;
   }
   function cameraPose(){
+    host.toggleAttribute('data-closeup',zoom>1.05||Math.abs(angle)>.24);
     const ratio=fit*zoom;
     const follow=clamp((zoom-1)*1.53,0,1);
     focus.set(position.x*follow,.64+.28*follow,.39+(position.z-.39)*follow);
@@ -86,11 +89,12 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
         if(!el)return;
         // The studio sits forward of the market; keep its label on the lawn.
         if(id==='house')project(el,x-.92,0,z+3.58);
-        else if(id==='windward')project(el,x,0,z+2.75);
-        else if(id==='journal')project(el,x,0,z+2.45);
+        else if(id==='windward')project(el,x,0,z+2.25);
+        else if(id==='starbound')project(el,x,0,z+2.26);
+        else if(id==='railway')project(el,x,0,z+2.54);
         else project(el,x,height,z-.71);
       });
-      project(cursor,position.x,1.99,position.z);
+      project(cursor,position.x,2.24,position.z);
       if(ctx){
         // Base is an exact orthographic plate from the same model and camera.
         ctx.clearRect(0,0,w,h);
@@ -99,9 +103,9 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
           marker.set(0,.64,.39).project(camera);
           ctx.drawImage(image,(marker.x+1)*w/2-width*ratio/2,(1-marker.y)*h/2-height*ratio/2,width*ratio,height*ratio);
         }
-        marker.set(position.x,.55,position.z).project(camera);
+        marker.set(position.x,0,position.z).project(camera);
         const x=(marker.x+1)*w/2,y=(1-marker.y)*h/2;
-        ctx.fillStyle='#f47431';ctx.beginPath();ctx.arc(x,y,Math.max(6,fit*zoom*.36),0,Math.PI*2);ctx.fill();
+        paintCourier(ctx,x,y,Math.max(26,fit*zoom*1.72),Math.sin(step),facing);
       }
       const status={stop:atStop(position)?.id,x:+position.x.toFixed(2),z:+position.z.toFixed(2)};
       const key=JSON.stringify(status);
@@ -134,15 +138,24 @@ export function createMap(host,pins,cursor,{start,onVisit,onStatus,onFallback}){
     const dx=padX+Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'));
     const dz=padZ+Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'));
     const speed=dt*4.6/(Math.hypot(dx,dz)||1);
+    let moving=false,heading=null;
     if(dx||dz){
       const x=(dx*Math.cos(angle)+dz*Math.sin(angle))*speed;
       const z=(dz*Math.cos(angle)-dx*Math.sin(angle))*speed;
-      position=walk(position,x,z);dirty=true;
-      if(model)model.player.rotation.y=Math.atan2(x,z);
+      const next=walk(position,x,z);
+      moving=next.x!==position.x||next.z!==position.z;
+      if(moving){
+        heading=Math.atan2(x,z);
+        if(x)facing=Math.sign(x);
+        if(!reduced)step+=dt*11;
+      }
+      position=next;dirty=true;
     }
+    if(!moving&&step){step=0;dirty=true;}
     if(!dirty&&(reduced||!renderer||now-lastDraw<50))return;
     if(model){
-      model.player.position.set(position.x,reduced?0:Math.abs(Math.sin(t*(dx||dz?12:1.8)))*(dx||dz?.135:.044),position.z);
+      model.player.position.set(position.x,0,position.z);
+      model.pose(t,Math.min(.1,(now-lastDraw)*.001),moving,heading,reduced||capture);
       model.tick(reduced||capture?0:t);
     }
     draw();lastDraw=now;
