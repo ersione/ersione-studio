@@ -2,7 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {Button} from '@ersione/design-system/react';
 import {advanceTake,buildScore,completeMovement,createTake,ENCORES,getPhase,initialProgress,KEYS,SAVE_KEY,startCheckpoint,strike,takeResult,validateProgress} from './score.mjs';
 import {BandAudio} from './audio.mjs';
-import StageArt from './StageArt.jsx';
+import StageArt,{PadDrum} from './StageArt.jsx';
 import './thunderband.css';
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -56,7 +56,7 @@ function RhythmTrack({view,score,hit}){
     disabled={view.status!=='playing'}
     onPointerDown={e=>{if(e.button===0)hit(lane);}}
     onClick={e=>{if(e.detail===0)hit(lane);}}>
-     <b aria-hidden="true">{item.symbol}</b><span>{item.label}</span><kbd>{item.key}</kbd>
+     <PadDrum lane={lane}/><b aria-hidden="true">{item.symbol}</b><span>{item.label}</span><kbd>{item.key}</kbd>
     </button>)}
   </div>
  </div>;

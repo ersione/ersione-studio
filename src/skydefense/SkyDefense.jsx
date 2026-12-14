@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {advance,BUILD,checkpoint,command,FOES,freshMission,MISSIONS,restore,SAVE_KEY,sellPrice,SOUND_KEY,STEP,towerStats,unlocked,upgradePrice} from './campaign.mjs'
 import Board from './Board.jsx'
+import {TowerArt} from './BastionArt.jsx'
 import {createAudio} from './audio.mjs'
 import './sky.css'
 
@@ -217,7 +218,7 @@ export default function SkyDefense({onExit,onComplete,onBack,onAchievement}){
        {kinds.map((k,i)=>{
          const t=BUILD[k],lock=!unlocked(s.mission,k)
          return <button key={k} type="button" className="sd-choice" style={{'--tower':t.ink}} onClick={()=>pick(k)} aria-pressed={k===kind} disabled={blocked||lock} aria-label={t.name+(lock?' · 빙류 수문에서 해금':'')} title={t.help}>
-           <span className="sd-choice-icon"><Icon name={t.symbol} size={19}/></span><span><b>{t.name}</b><small>{lock?'빙류 수문에서 해금':t.role}</small></span><span className="sd-cost">{lock?'잠김':t.cost}</span><kbd>{i+1}</kbd>
+           <span className="sd-choice-icon"><svg aria-hidden="true" viewBox="-31 -60 62 86"><TowerArt kind={k}/></svg></span><span><b>{t.name}</b><small>{lock?'빙류 수문에서 해금':t.role}</small></span><span className="sd-cost">{lock?'잠김':t.cost}</span><kbd>{i+1}</kbd>
          </button>
        })}
        </div>

@@ -301,3 +301,6 @@
 @keyframes mp-depart{0%,43%{transform:translate(0,0)}100%{transform:translate(147px,-26px)}}
 @keyframes mp-pulse-out{0%,17%,36%,55%,100%{opacity:0}24%,46%{opacity:1}}
 @keyframes mp-light-arrive{0%,74%{opacity:0}100%{opacity:1}}
+.mp-evidence-art{display:block;width:100%;height:clamp(88px,11vw,142px);border-radius:7px;border:1px solid #997178;box-shadow:0 3px 7px #573b4565;margin:9px 0 11px;background:#382936}
+.mp-evidence-slip{background:repeating-linear-gradient(146deg,#fff8ed 0 5px,#fdf3e2 6px 12px);box-shadow:inset 0 0 11px #ae886120}
+.mp-point[data-active] .mp-point-mark{box-shadow:0 0 0 4px #ffd79845,0 0 19px #ffd291bd}

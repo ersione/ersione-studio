@@ -94,17 +94,8 @@
 .sd-game .sd-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;margin-top:6px;color:var(--sd-muted);font-size:.73rem}
 .sd-foot small{white-space:nowrap}
 .sd-aircraft{transition:transform var(--sd-step,78ms) linear}
-.sd-falls{animation:sd-flow 1.8s linear infinite}
-.sd-lane-live{animation:sd-flow 2.2s linear infinite}
-.sd-clouds{animation:sd-clouds 20s ease-in-out infinite alternate}
-.sd-aurora{animation:sd-breathe 7s ease-in-out infinite alternate}
-.sd-rotor{transform-origin:0 -18px;animation:sd-spin 3s linear infinite}
-.sd-beacon{animation:sd-breathe 5s ease-in-out infinite alternate}
 .sd-pulse-ring{animation:sd-breathe .55s ease-in-out infinite alternate}
 .sd-game[data-phase=paused] *{animation-play-state:paused}
-@keyframes sd-flow{to{stroke-dashoffset:-36}}
-@keyframes sd-spin{to{transform:rotate(360deg)}}
-@keyframes sd-clouds{to{transform:translateX(42px)}}
 @keyframes sd-breathe{to{opacity:.14}}
 @media(min-width:900px) and (min-height:620px){
  .sd-game{max-width:min(1320px,calc((100dvh - 236px)*1.7857 + 315px))}
@@ -155,3 +146,15 @@
  .sd-foot small{display:none}
 }
 @media(prefers-reduced-motion:reduce){.sd-game *{animation:none!important;transition:none!important}}
+
+/* The hand-built battlefield shares the campaign coordinates, including touch targets. */
+.sd-highclouds{animation:sd-drift 34s ease-in-out infinite alternate}
+.sd-cascade{animation:sd-waterfall 1.4s linear infinite}
+.sd-machinery{animation:sd-mill 3.8s linear infinite;transform-origin:0 0}
+@keyframes sd-drift{from{transform:translateX(-12px)}to{transform:translateX(16px)}}
+@keyframes sd-waterfall{to{stroke-dashoffset:-44}}
+@keyframes sd-mill{to{transform:rotate(360deg)}}
+
+.sd-choice-icon svg{display:block;width:30px;height:35px;overflow:visible}
+@media(max-width:499px){.sd-choice-icon svg{width:24px;height:29px}}
+.sd-map--pieces{position:absolute;inset:0;pointer-events:none;contain:paint}

@@ -1,6 +1,6 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {CASES,SAVE_KEY,available,comparison,decodeSave,emptyDraft,verify} from './engine.js';
-import {CoverArt,SceneArt} from './StationArt.jsx';
+import {CoverArt,SceneArt,EvidenceArt} from './StationArt.jsx';
 import './midnightpost.css';
 
 const marks={
@@ -146,7 +146,7 @@ function Scene({c,draft,open,inspect,setScene}) {
       })}
     </div>
     <div className="mp-inspection" key={loc.id} aria-label={`${loc.name} 관찰 지점`}>
-      <SceneArt scene={loc.id}/>
+      <SceneArt scene={loc.id} focus={clues.find(e=>e.id===open)?.at}/>
       <span className="mp-scene-roll"><i/> {loc.name}</span>
       {clues.map((clue,i)=>{
         const found=draft.found.includes(clue.id);
@@ -171,6 +171,7 @@ function Evidence({clue,heading,onClose}) {
   return <article className="mp-evidence">
     <div className="mp-evidence-type"><span><Icon name={clue.type==='증언'?'scope':'file'} size={16}/> {clue.type}</span><Button square icon="cross" aria-label="증거 닫기" onClick={onClose}/></div>
     <h3 ref={heading} tabIndex={-1}>{clue.name}</h3>
+    <EvidenceArt clue={clue}/>
     <div className="mp-evidence-slip"><span className="mp-evidence-label">{clue.title}</span>
       <dl>{clue.lines.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     </div>
