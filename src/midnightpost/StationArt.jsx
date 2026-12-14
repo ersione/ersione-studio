@@ -264,7 +264,7 @@ function Telegraph({x,y,on=false}) {
   </g>;
 }
 
-export function SceneArt({scene,ending=false}) {
+export function SceneArt({scene,ending=false,focus=null}) {
   const id=useId(), uid=k=>id+k, url=k=>`url(#${uid(k)})`;
   const [dark,wall,floor,lower,trim]=roomPalettes[scene] || roomPalettes.hall;
   const outdoors=scene==='platform'||scene==='bridge', nice=scene==='signal'||scene==='bridge';
@@ -278,6 +278,8 @@ export function SceneArt({scene,ending=false}) {
       <radialGradient id={uid('moonGlow')}><stop offset=".4" stopColor="#e1baca" stopOpacity=".23"/><stop offset="1" stopColor="#e1baca" stopOpacity="0"/></radialGradient>
       <clipPath id={uid('arch')}><path d="M-77 78v-90a77 77 0 0 1 154 0v90z"/></clipPath>
       <pattern id={uid('panel')} width="78" height="100" patternUnits="userSpaceOnUse"><path d="M0 0v100m3-100v100M8 7h61v86H8z" fill="none" stroke={trim} strokeOpacity=".26"/></pattern>
+      <radialGradient id={uid('spotlight')} gradientUnits="userSpaceOnUse" cx={focus?.[0]??480} cy={focus?.[1]??280} r="113"><stop stopColor="#fff2cf" stopOpacity=".27"/><stop offset=".54" stopColor="#ffe0ad" stopOpacity=".12"/><stop offset="1" stopColor="#ffcd8a" stopOpacity="0"/></radialGradient>
+      <linearGradient id={uid('shafts')} x2="0" y2="1"><stop stopColor="#fff1d7" stopOpacity=".24"/><stop offset="1" stopColor="#ffaa7e" stopOpacity="0"/></linearGradient>
       <pattern id={uid('brick')} width="82" height="24" patternUnits="userSpaceOnUse"><path d="M0 0h82m-82 12h82M17 0v12m32 0v12" fill="none" stroke={trim} strokeOpacity=".19"/></pattern>
     </defs>
     <rect width="1000" height="525" fill={url('wall')}/>
@@ -390,10 +392,67 @@ export function SceneArt({scene,ending=false}) {
       <StreetLight x={132} y={338} size={1.1}/><StreetLight x={881} y={300} size={.94}/>
       <g className="mp-cloud-front"><path d={cloud} transform="translate(-140 442) scale(1.3 .78)" fill="#ae899c" opacity=".22"/></g>
     </>}
+    {!outdoors&&<path d="M399 138l-89 298h342L426 135zM578 139l-112 306h309L593 137z" fill={url('shafts')} opacity=".38"/>}
     <rect width="1000" height="525" fill={url('vignette')} pointerEvents="none"/>
+    {focus&&<circle cx={focus[0]} cy={focus[1]} r="113" fill={url('spotlight')} style={{mixBlendMode:'screen'}}/>}
     <g transform="translate(499 426)" opacity=".17">
       <path d="M-33 18 0-1 33 18 0 37zm3 0 30 17 30-17M-15 16 0 23l15-7" fill="none" stroke="#e9c4b2" strokeWidth="1.15"/>
       <path d="M-51 18h-37m139 0h37" stroke="#e9c4b2" strokeWidth="1.4" strokeDasharray="2 4"/>
     </g>
   </svg>;
+}
+
+const evidenceLabels={dispatch:'DISPATCH',schedule:'TIMETABLE',tag:'L-17',index:'INDEX / B',seal:'G-06',receipt:'RECEIPT',label:'L-17',stamp:'IMPRINTS',ledger:'SHIFT LOG',tape:'REISSUE',meter:'00:08',manual:'SIGNAL',note:'TELEGRAPH',topology:'ROUTES',wind:'WIND LOG',old:'17:40'};
+export function EvidenceArt({clue}) {
+ const id=useId(),uid=k=>id+k,url=k=>`url(#${uid(k)})`;
+ const witness=clue.type==='증언', map=['topology','old'].includes(clue.id), stamp=clue.id==='stamp';
+ const tag=['tag','label'].includes(clue.id), machine=clue.id==='meter', pouch=clue.id==='seal', notice=clue.type==='안내'||clue.type==='시간표';
+ const caption=evidenceLabels[clue.id] || 'WITNESS';
+ return <svg viewBox="0 0 412 146" className="mp-evidence-art" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+   <linearGradient id={uid('desk')} x2=".6" y2="1"><stop stopColor="#4d2f37"/><stop offset=".51" stopColor="#583838"/><stop offset="1" stopColor="#241e2a"/></linearGradient>
+   <linearGradient id={uid('paper')} x2=".5" y2="1"><stop stopColor="#ffdfad"/><stop offset=".55" stopColor="#e6bc91"/><stop offset="1" stopColor="#ac7d75"/></linearGradient>
+   <linearGradient id={uid('metal')} x2=".4" y2="1"><stop stopColor="#aa8f8a"/><stop offset=".28" stopColor="#917579"/><stop offset="1" stopColor="#4a3947"/></linearGradient>
+   <radialGradient id={uid('glow')}><stop stopColor="#f2b675" stopOpacity=".54"/><stop offset="1" stopColor="#f2b675" stopOpacity="0"/></radialGradient>
+   <pattern id={uid('rings')} width="91" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-7)"><path d="M0 4q46 15 91 0M0 10q53 14 91 1M0 20q50-10 91 0" fill="none" stroke="#dd9b77" strokeOpacity=".14" strokeWidth=".8"/></pattern>
+  </defs>
+  <path d="M0 0h412v146H0z" fill={url('desk')}/><path d="M0 0h412v146H0z" fill={url('rings')}/>
+  <path d="M0 37l412-7M0 77l412-7M0 121l412-8" stroke="#231827" strokeWidth="2" opacity=".44"/>
+  <ellipse cx="160" cy="52" rx="255" ry="145" fill={url('glow')}/>
+  <path d="M0 12h71L55 18H0z" fill="#241921"/>
+  <path d="M-9 2h53l43 19H-9Z" fill="#64505a" stroke="#aa7b73"/>
+  <path d="M21 19H68l112 126h-95z" fill="#ffca75" opacity=".09"/>
+  <path d="M336 108q10-35 49-71l6 7q-38 36-47 71l-8 12z" fill="#2d2431" stroke="#aa8180" strokeWidth="1.3"/>
+  <path d="m384 39 9-8 7 7-9 8zM336 106l7 5-8 12z" fill="#dcb286"/>
+  {witness ? <g transform="translate(199 65) rotate(-9)">
+    <path d="M-77-54h154v118H-77z" fill="#271e2a" opacity=".7" transform="translate(4 6)"/>
+    <path d="M-77-54h154v118H-77z" fill={url('paper')} stroke="#e6bd9c"/>
+    <path d="M-69-46h138v93H-69z" fill="#72565f"/>
+    <path d="M8 47v-59a30 30 0 0 1 60 0v59z" fill="#463d57" stroke="#c99a89" opacity=".71"/><path d="M38-40v88M8 9h60" stroke="#e2b18e" opacity=".49"/>
+    <Person x={-18} y={30} s={.72} who={clue.id==='guard'?'guard':'clerk'}/>
+    <path d="M-66 53h70m-70 5h104" stroke="#795e65" strokeWidth="1" opacity=".52"/>
+   </g> : machine ? <g transform="translate(198 70) rotate(-5)">
+    <path d="M-97-33h194l13 17v55l-20 12h-173L-106 41V-9z" fill="#34242e" stroke="#211726" strokeWidth="3"/>
+    <path d="M-89-39h175l16 15v49l-20 12H-86l-14-11v-50z" fill={url('metal')} stroke="#ddb896" strokeWidth="2"/>
+    {[-57,0,57].map((x,i)=><g key={x}><circle cx={x} cy="-2" r="19" fill="#312733" stroke="#cab094" strokeWidth="2"/><circle cx={x} cy="-2" r="11" fill={i===1?'#91cde8':'#715864'}/><circle cx={x-4} cy="-6" r="3" fill="#f5e5cc" opacity=".52"/><path d={`M${x-13} 22h26`} stroke="#d4af97" strokeWidth="1.2"/></g>)}
+    <path d="M-73 47q20 28 52 15t45 7m54-24q-1 26 42 26" fill="none" stroke="#974b55" strokeWidth="4"/>
+   </g> : pouch ? <g transform="translate(203 67) rotate(-12)">
+    <path d="M-119 42q2-30 35-41l43-41h47l42 22 43-7 18 17-19 9-6 38-26 12-64 5-38-8-50 4z" fill="#261d27" transform="translate(3 8)"/>
+    <path d="M-119 42q2-30 35-41l43-41h47l42 22 43-7 18 17-19 9-6 38-26 12-64 5-38-8-50 4z" fill="#9d736a" stroke="#d6a17e" strokeWidth="2"/>
+    <path d="M-111 39q62 3 79-34t44-32m-67 60Q2 14 49-6m-28 43 61-24m-46-26q12 8 32 7" fill="none" stroke="#674c53" strokeWidth="2" opacity=".78"/>
+    <path d="m73-17 15 17m-21-18 15 20m-18-22 12 25" stroke="#edcc9a" strokeWidth="2"/>
+    <path d="m-25 5 47-7 9 24-50 10z" fill={url('paper')} stroke="#b9917c"/><text x="1" y="18" textAnchor="middle" fill="#75434f" fontSize="12" fontFamily="serif">G-06</text>
+   </g> : <g transform={`translate(205 69) rotate(${tag?-12:clue.id==='note'?6:-5})`}>
+    {notice||map?<path d="M-113-55l223 5 3 106-226 3z" fill="#765766" stroke="#c6967c" strokeWidth="2" transform="translate(7 4)"/>:<path d="M-111-51 120-42 115 49-113 57z" fill="#513447" stroke="#a67568" strokeWidth="2" transform="translate(6 4)"/>}
+    {tag?<><path d="M-110 4c-78 8-70-76-20-71 28 4 40 34 15 42" fill="none" stroke="#d1aa8a" strokeWidth="2"/>
+    <path d="M-103-36 112-39l7 76-222 9-19-15-1-48z" fill={url('paper')} stroke="#f3c59b" strokeWidth="2"/><circle cx="-106" cy="1" r="7" fill="#654c5a" stroke="#a47f6c" strokeWidth="2"/><path d="M-110 3q-14 9-27-8" fill="none" stroke="#eac39a"/> </>:
+      <path d="M-108-50 112-48 120 50-108 55-113 17z" fill={url('paper')} stroke="#deb992" strokeWidth="2"/>}
+    {!tag&&<path d="M-105-45 104-42l7 87-211 4z" fill="none" stroke="#98696a" opacity=".48"/>}
+    <text x={tag?-20:-66} y={tag?-11:-23} textAnchor={tag?'middle':'start'} fill="#613844" fontSize={tag?'22':'15'} fontWeight="700" letterSpacing="3" fontFamily="Georgia,serif">{caption}</text>
+    {map?<><path d="M-65 35-36 19-18 22 12 8 51-17M-36 19l-10-24m28 27-2 16 25 4m7-34 43 22 26-14" fill="none" stroke="#715971" strokeWidth="2.6"/><path d="M-36 19 12 8 55 30" fill="none" stroke="#af615f" strokeWidth="1.4" strokeDasharray="4 4"/>{[[-46,-5],[12,8],[55,30],[51,-17]].map(([x,y])=><circle key={x} cx={x} cy={y} r="4" fill="#88535f" stroke="#f4c894"/>)}</>:stamp?
+     <g fill="none" stroke="#8b465d" strokeWidth="2.2"><circle cx="-54" cy="13" r="13"/><path d="M-13 26 2 1l15 25zm57-25h25v25H44z"/></g>:
+     <>{[-5,5,15,25,35].map((y,i)=><path key={y} d={`M${tag?-59:-84} ${y}h${i%3===0?86:115}m5 0h${22-i*2}`} stroke="#744953" strokeWidth={i===1?1.8:.78} opacity={.48+i%2*.13}/>)}{(tag||clue.id==='schedule')&&<g transform={`translate(${tag?79:77},${tag?18:7}) rotate(11)`} opacity=".72"><rect x="-15" y="-14" width="30" height="28" rx="2" fill="none" stroke="#934651" strokeWidth="2"/><path d="M-9 7V-7H9V7z" fill="none" stroke="#934651" strokeWidth="1.6"/></g>}</>}
+   </g>}
+  <path d="M7 16V7h19m379 9V7h-19M7 130v9h19m379-9v9h-19" stroke="#efd5b5" strokeOpacity=".48" fill="none"/>
+ </svg>;
 }

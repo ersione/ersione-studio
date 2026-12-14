@@ -87,8 +87,8 @@
 .ww-instrument {display:grid;gap:6px;width:min(180px,43vw);font-size:11px;color:#f0f6ff;padding:8px 10px;background:#14243dd9;border:1px solid #c8e5ff51;border-radius:10px}
 .ww-durability,.ww-energy {display:flex;align-items:center;gap:8px;min-height:14px}
 .ww-durability>svg,.ww-energy>svg {flex:none;color:#a7ffe6}
-.ww-hull {display:flex;align-items:center;gap:4px;flex:1}
-.ww-hull i {display:block;height:7px;width:16px;background:#6b819c75;border:1px solid #b0c4df47;border-radius:2px;flex:1}
+.ww-hull {display:flex;align-items:center;gap:4px;min-width:0;flex:1}
+.ww-hull i {display:block;height:7px;min-width:0;background:#6b819c75;border:1px solid #b0c4df47;border-radius:2px;flex:1}
 .ww-hull i[data-on="true"] {background:#96ebc9;border-color:#bdffe9}
 .ww-durability[data-hp="1"] .ww-hull i[data-on="true"] {background:#f396a1;border-color:#ffc4ca}
 .ww-energy {font-variant-numeric:tabular-nums}
@@ -128,7 +128,8 @@
   .ww-touch button[data-cooling="true"] {color:#cabbaa;border-color:#b69a8b7b}
   .ww .ww-desktop-controls,.ww-onboarding .ww-keys {display:none}
   .ww .ww-touch-hint {display:block}
-  .ww-flight-footer {bottom:max(18px,env(safe-area-inset-bottom));justify-content:center}
+  .ww-flight-footer {bottom:calc(max(12px,env(safe-area-inset-bottom)) + 101px);justify-content:center}
+  .ww-hull {gap:3px}
   .ww-telemetry {gap:3px 8px;font-size:10px;max-width:150px;justify-content:center;padding:4px 6px}
   .ww-telemetry .ww-draft {display:none}
 }
@@ -183,6 +184,7 @@
   .ww-menu .ww-onboarding p {margin-top:5px}
   .ww-hud {top:47px}
   .ww-touch .ww-stick {width:77px;height:77px}
+  .ww-flight-footer {bottom:calc(max(12px,env(safe-area-inset-bottom)) + 82px)}
   .ww-touch button.ww-touch-fire {width:58px;height:58px}
   .ww-touch button.ww-touch-dash {width:47px;height:47px}
 }

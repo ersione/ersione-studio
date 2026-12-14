@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {CHAPTERS, SAVE_KEY, SKY, STEP, countStars, makeRun, parseSave, resetAtBeacon, step} from './engine.mjs';
 import {paint} from './paint.mjs';
+import {artHref} from './art.mjs';
 import {makeSoundscape} from './sound.mjs';
 import './starfisher.css';
 
@@ -275,7 +276,7 @@ export default function Starfisher({onBack,onAchievement}){
       </div>
       <div className="sf-lane" aria-label="별빛 캠페인 장 선택">
         {CHAPTERS.map((ch,i)=><button className="sf-sector" key={ch.en} type="button" disabled={i>save.unlocked} aria-pressed={i===stage} onClick={()=>setStage(i)}>
-          <span className={'sf-level-art sf-art-'+ch.theme} aria-hidden="true"><i/><b>0{i+1}</b></span>
+          <span className={'sf-level-art sf-art-'+ch.theme} aria-hidden="true">{artHref(ch.theme)?<img src={artHref(ch.theme)} alt=""/>:<i/>}<b>0{i+1}</b></span>
           <span className="sf-sector-label"><span>CHAPTER {fmt(i+1)}</span><strong>{ch.title}</strong>
             <small>{save.best[i]?'완료 · '+timer(save.best[i].time):save.checkpoints[i]?'등불 저장됨':i>save.unlocked?'이전 장을 마치면 열려요':'플레이 가능'}</small>
           </span>

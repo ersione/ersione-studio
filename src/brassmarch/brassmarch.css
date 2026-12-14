@@ -304,3 +304,12 @@
   .br-cell { aspect-ratio: auto; height: clamp(43px, calc((100dvh - 413px) / 6), 71px); }
   .br-intro { min-height: clamp(495px, calc(100dvh - 165px), 575px); }
 }
+
+/* Stamped steel plates, soot at the joints and engraved play space. */
+.br-root:has(.br-battle) { background: radial-gradient(ellipse at 52% -14%,#544b3a 0,transparent 54%), radial-gradient(ellipse at 98% 80%,#323a35 0,#181c19 44%,#151713 80%); }
+.br-board-frame { background: repeating-linear-gradient(176deg,#242622 0,#252821 2px,#282a25 3px,#2d2d26 5px); box-shadow: inset 0 0 0 2px #171a16, 0 13px 22px #080a0782; }
+.br-cell { background-image: radial-gradient(circle at 5px 5px,#aca073 0 .65px,#24251d 1px 1.7px,transparent 2px),radial-gradient(circle at calc(100% - 5px) calc(100% - 5px),#ac9b6f 0 .65px,#1c1f1b 1px 1.7px,transparent 2px),repeating-linear-gradient(124deg,#0000 0 8px,#c0a5770b 9px,#0000 11px 23px),linear-gradient(152deg,#d2b98713,#120f101c); box-shadow:inset 0 1px #c6b39321,inset 0 -3px #14161255; }
+.br-cell.br-tile-wall { background: repeating-linear-gradient(0deg,#1b1c18 0 2px,#595746 3px,#3e4134 4px 8px); }
+.br-rail { background: repeating-linear-gradient(87deg,transparent 0 9%,#37251b 10%,#937250 12%,#5d4939 17%,#211f1b 18% 22%,transparent 23% 35%),repeating-linear-gradient(104deg,#443f32 0 2px,#312d24 3px 5px); }
+.br-cell .br-unit-art { width:min(100%,82px);height:109%;bottom:0;filter:drop-shadow(1px 2px 1px #09100c); }
+.br-cell .br-figure-boss { height:113%;width:min(100%,84px);bottom:0; }
